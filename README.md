@@ -18,7 +18,7 @@ Three skills, one approval label, one rule: **humans merge**.
   their linked issue and required GitHub checks, then posts a three-group
   verdict. Runs repeatedly with `/loop /gear-review`.
 
-The `gear-` prefix avoids collisions with Claude Code's bundled commands and
+The `gear-` prefix avoids collisions with Claude Code or opencode's bundled commands and
 with generic personal skills such as `/review` or `/build`.
 
 ## Requirements
@@ -26,6 +26,8 @@ with generic personal skills such as `/review` or `/build`.
 - A Git repository hosted on GitHub, with a working `origin` remote
 - [Claude Code](https://code.claude.com/docs/en/overview) 2.1.71 or newer
   (`/loop` was added in that release)
+- [opencode](https://opencode.ai) (skills-based agent that runs `/skills` and
+  `/loop` equivalents)
 - [GitHub Projects](https://docs.github.com/en/get-started/using-github/managing-your-project-board) enabled for the repository
 - The GitHub CLI (`gh`) authenticated with write access to the target repo (org scope for project management)
 - At least one required GitHub status check if you want fully automated
@@ -34,12 +36,88 @@ with generic personal skills such as `/review` or `/build`.
 
 ## Install
 
-Paste this into Claude Code inside the repo where you want the factory:
+First set up a GitHub Project board, then paste the agent-specific prompt into your tool of choice.
+
+### Set up GitHub Project
+
+<details open>
+<summary>Example prompt to create the project board</summary>
+
+```text
+Set up a GitHub Project board for this repository.
+
+1. Check `gh auth status` and confirm I have write access.
+2. Create a new Projects v2 board for this repo with the title "Development Board"
+   and the description "gear-loop agent development board".
+   Store the project ID for the next steps.
+3. Ensure the board has a Status field (single-select) with these exact states:
+   - Backlog
+   - agent-ready
+   - In Progress
+   - Review
+   - Done
+   If the field exists but missing states, add them. If it exists with extra states,
+   leave them (the skills only use the named states above).
+4. Create these labels on the repo (skip if they already exist):
+   - `agent-ready` — green (#28a745) — Ready for agent to build
+   - `blocked` — red (#d73a4a) — Blocked, agent cannot proceed
+   - `loop-approved` — green (#0e8a16) — gear-loop reviewer approved
+   - `loop-changes-requested` — purple (#d4c5f9) — Changes requested by reviewer
+   - `needs-human-review` — blue (#bfd4f2) — Escalated, human decision required
+5. Verify: `gh project item-list <PROJECT_ID> --limit 1` should not error.
+   `gh label list` should show all five labels.
+```
+</details>
+
+### Run the agent-specific install
+
+<details open>
+<summary>opencode</summary>
 
 ```text
 Set up gear-loop from https://github.com/YOUR_ORG/gear-loop.
 
-1. Copy these files from that repo into this repo, preserving their contents:
+1. Copy these files into this repo:
+   skills/gear-spec/SKILL.md   → .agents/skills/gear-spec/SKILL.md
+   skills/gear-build/SKILL.md  → .agents/skills/gear-build/SKILL.md
+   skills/gear-review/SKILL.md → .agents/skills/gear-review/SKILL.md
+
+2. Confirm your GitHub Projects setup. The skills expect:
+   - A project board (type "Project" or "Roadmap") with a column named `agent-ready`
+     and a column named `In Progress` (or the equivalent column names you configured).
+   - Issues in that board. The skills will create issues and add them to the board.
+   - Labels `agent-ready`, `blocked` on the repo, and
+     `loop-approved`, `loop-changes-requested`, `needs-human-review` on the repo.
+   Do not fail if a label already exists.
+
+3. Check `gh auth status` and `gh repo view` both work. Detect the repository's
+   real default branch; do not assume it is main. Confirm the authenticated
+   account can push to this repository.
+
+4. Ensure your GitHub Project has at least these columns/states:
+   Backlog, agent-ready, In Progress, Review (optional), Done.
+   The skills use column names to move items.
+
+5. Validate that all three copied SKILL.md files have valid YAML frontmatter.
+   Tell me to restart opencode, then have me
+   confirm `/skills` lists gear-spec, gear-build, and gear-review.
+
+6. Smoke test by listing:
+   - open GitHub issues labeled agent-ready but not blocked
+   - the target repo's default branch and required GitHub checks
+   - open pull requests and their gear-loop labels
+   All reads succeeding and all three skills appearing in `/skills` means the
+   installation is ready. Then tell me how to run my first spec and loop.
+```
+</details>
+
+<details>
+<summary>Claude Code</summary>
+
+```text
+Set up gear-loop from https://github.com/YOUR_ORG/gear-loop.
+
+1. Copy these files into this repo:
    skills/gear-spec/SKILL.md   → .claude/skills/gear-spec/SKILL.md
    skills/gear-build/SKILL.md  → .claude/skills/gear-build/SKILL.md
    skills/gear-review/SKILL.md → .claude/skills/gear-review/SKILL.md
@@ -58,25 +136,22 @@ Set up gear-loop from https://github.com/YOUR_ORG/gear-loop.
    real default branch; do not assume it is main. Confirm the authenticated
    account can push to this repository.
 
-5. Create missing labels idempotently:
-   - GitHub repo: agent-ready, blocked, loop-approved, loop-changes-requested, needs-human-review
-   Do not fail if a label already exists.
-
-6. Ensure your GitHub Project has at least these columns/states:
+5. Ensure your GitHub Project has at least these columns/states:
    Backlog, agent-ready, In Progress, Review (optional), Done.
    The skills use column names to move items.
 
-7. Validate that all three copied SKILL.md files have valid YAML frontmatter.
+6. Validate that all three copied SKILL.md files have valid YAML frontmatter.
    Tell me to run `/reload-skills` (or restart Claude Code), then have me
    confirm `/skills` lists gear-spec, gear-build, and gear-review.
 
-8. Smoke test by listing:
+7. Smoke test by listing:
    - open GitHub issues labeled agent-ready but not blocked
    - the target repo's default branch and required GitHub checks
    - open pull requests and their gear-loop labels
    All reads succeeding and all three skills appearing in `/skills` means the
    installation is ready. Then tell me how to run my first spec and loop.
 ```
+</details>
 
 ## Daily rhythm (~15 minutes)
 
@@ -117,7 +192,7 @@ its build, test, security, and deployment checks.
   wrong PRs; let `/gear-spec` ask as many questions as it needs.
 - Agents never merge or enable auto-merge.
 
-`/loop` runs only while its Claude Code session remains open. Watch the first
+`/loop` runs only while its Claude Code or opencode session remains open. Watch the first
 few passes and your usage before leaving a new installation unattended.
 
 ## From the starter loop to a full software factory

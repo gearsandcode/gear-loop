@@ -1,6 +1,6 @@
 ---
 name: gear-spec
-description: Interview the user about a raw idea until confident, then file a build-ready issue in GitHub Issues and add it to a GitHub Project board. Use when asked to run gear-loop's spec interview, draft a queue-ready issue, or plan a feature. Interactive — requires the user present; never run unattended.
+description: Interview the user about a raw idea until confident, then file a build-ready issue in GitHub Issues and add it to a GitHub Project board. Use when asked to run gear-loop's spec interview, draft a queue-ready issue, or plan a feature. Interactive and requires the user present; never run unattended.
 ---
 
 # Spec interview
@@ -36,7 +36,7 @@ After each round, fold the answers in and apply the confidence test:
 If any fork remains, ask another round. There is NO cap on rounds: a small
 fix might need two questions; a big feature legitimately needs 10-20+. Never
 stop early because it feels like a lot of questions. Once the test passes,
-stop — no filler questions.
+stop -- no filler questions.
 
 ## 3. Draft the issue
 
@@ -49,17 +49,17 @@ What user or business problem does this solve? One or two sentences.
 
 ## Acceptance Criteria
 
-- [ ] AC-1 — Observable, testable outcome one
-- [ ] AC-2 — Observable, testable outcome two
+- [ ] AC-1: Observable, testable outcome one
+- [ ] AC-2: Observable, testable outcome two
 
 ## Non-goals
 
-- NG-1 — What must NOT change in this task
-- NG-2 — What is explicitly excluded or saved for later
+- NG-1: What must NOT change in this task
+- NG-2: What is explicitly excluded or saved for later
 
 ## Relevant files
 
-- path/to/file.ts — why it matters
+- path/to/file.ts: why it matters
 
 ## Test expectations
 
@@ -103,11 +103,11 @@ gh project item-add <PROJECT_ID> --id <ISSUE_NUMBER>
 
 Issue status is tracked by labels, not project columns:
 
-- **spec-drafted** — issue filed, waiting user approval
-- **agent-ready** — user approved; build agent may work it (remove when claimed)
-- **in-progress** — agent is building it
-- **review** — PR opened, waiting review
-- **blocked** — waiting on a human decision (remove after resolution)
+- **spec-drafted**: issue filed, waiting user approval
+- **agent-ready**: user approved; build agent may work it (remove when claimed)
+- **in-progress**: agent is building it
+- **review**: PR opened, waiting review
+- **blocked**: waiting on a human decision (remove after resolution)
 
 Report the exact issue number and URL (`#NNN`); the build skill uses the issue
 number to find the contract.
@@ -115,5 +115,5 @@ number to find the contract.
 ## Hard rule
 
 Do not apply `agent-ready` automatically. The user applies it after a final
-read — that label is the approval gate between "idea" and "an agent builds
+read   that label is the approval gate between "idea" and "an agent builds
 it".

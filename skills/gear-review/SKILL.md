@@ -34,10 +34,10 @@ review, say so and end the pass.
 
 Every must-fix code finding starts with one of:
 
-- `[AC-N]` — the PR does not satisfy that acceptance criterion
-- `[DEFECT]` — the implementation is broken while staying inside scope
-- `[SECURITY]` — a severe security issue blocks shipping
-- `[CI]` — a required GitHub check failed
+- `[AC-N]`: the PR does not satisfy that acceptance criterion
+- `[DEFECT]`: the implementation is broken while staying inside scope
+- `[SECURITY]`: a severe security issue blocks shipping
+- `[CI]`: a required GitHub check failed
 
 Non-goals are binding. If fixing a finding would require behavior excluded by
 an `NG-N`, do not prescribe code. Record
@@ -89,7 +89,7 @@ None.
 
 ## 3. Safe to merge
 
-Yes — automated review evidence is complete. A human still makes the merge decision.
+Yes: automated review evidence is complete. A human still makes the merge decision.
 ```
 
 Then set labels based on the verdict, checking existing labels before removing
@@ -101,7 +101,7 @@ them so an absent label does not fail the command:
 - Must-fix present: add `loop-changes-requested`; remove `loop-approved`.
 - Scope conflict or no required CI: add `needs-human-review`; remove both
   `loop-approved` and `loop-changes-requested`; set "Safe to merge" to
-  `No — human decision required.`
+  `No: human decision required.`
 
 The escalation path deliberately leaves the automated repair queue. A human
 must resolve the reason, change the issue or repository configuration as

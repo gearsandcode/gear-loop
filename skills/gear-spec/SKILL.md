@@ -89,50 +89,25 @@ issue on GitHub with the draft as the body and apply the `agent-ready` label
 if the user says to queue it immediately (otherwise leave it unlabelled until
 the user reviews). Add the issue to the configured GitHub Project board.
 
-Use the GitHub API via `gh`:
+Create the issue and add it to the project board:
 
 ```bash
 gh issue create \
   --title "Brief descriptive title" \
-  --label "agent-ready" \
   --label "spec-drafted" \
-  --body-file - \
-  --project "Project Name" \
-  --project-field "Column=agent-ready"
-```
+  --body-file -
 
-If `--project-field` is not supported by your `gh` version, use the GraphQL
-API or the Projects v2 API directly:
-
-```bash
-# Get the project ID
-gh api graphql -f query='
-  query($owner: String!, $name: String!) {
-    repository(owner: $owner, name: $name) {
-      projectV2(first: 1) {
-        nodes { id }
-      }
-    }
-  }
-' -f owner=ORG -F name=REPO | jq -r '.data.repository.projectV2.nodes[0].id'
-
-# Create the issue first, then add the project card
-ISSUE_NUMBER=$(gh issue create --title "..." --body "..." --json id | jq -r '.number')
-PROJECT_ID="<project-id>"
-FIELD_ID="<column-field-id>"
-CONTENT_ID="<issue-node-id>"
-ITEM_ID=$(gh api /projects/v2/projects/$PROJECT_ID/items -X POST \
-  -H "Authorization: Bearer $GH_TOKEN" \
-  --data "{\"field_id\":$FIELD_ID,\"value\":{\"type\":2,\"content_id\":\"$CONTENT_ID\"}}" \
-  | jq -r '.id')
-```
-
-Or use the simpler `gh project` CLI if available (GitHub CLI >= 2.60):
-
-```bash
-gh issue create --title "..." --body "..." --json labels='["agent-ready"]'
+# Add to project board after creation
 gh project item-add <PROJECT_ID> --id <ISSUE_NUMBER>
 ```
+
+Issue status is tracked by labels, not project columns:
+
+- **spec-drafted** — issue filed, waiting user approval
+- **agent-ready** — user approved; build agent may work it (remove when claimed)
+- **in-progress** — agent is building it
+- **review** — PR opened, waiting review
+- **blocked** — waiting on a human decision (remove after resolution)
 
 Report the exact issue number and URL (`#NNN`); the build skill uses the issue
 number to find the contract.

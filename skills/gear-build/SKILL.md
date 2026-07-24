@@ -55,11 +55,10 @@ say so and end the pass. Do not invent work and do not pick a blocked issue.
 
 ## 3. Claim (the cooperative lock)
 
-Assign yourself to the issue (`gh issue edit --assignee <user>`) and move the
-issue to the `In Progress` column (or equivalent) on the GitHub Project board.
-Claim before reading deeply or writing code. Re-fetch the issue immediately
-after the update; if it is unassignable, assigned to somebody else, or no
-longer `agent-ready`, do not work it and return to step 2.
+Assign yourself to the issue (`gh issue edit --assignee <user>`) and add the
+`in-progress` label. Claim before reading deeply or writing code. Re-fetch the
+issue immediately after the update; if it is unassignable, assigned to
+somebody else, or no longer `agent-ready`, do not work it and return to step 2.
 
 The assignee prevents different people from taking the same issue. Only one
 builder loop may run per repository at a time.
@@ -108,9 +107,9 @@ Push and open a PR with `gh pr create`. Its description must include:
 If `Other behavior changes: None` is not true, stop and get the GitHub issue
 amended before opening the PR.
 
-Comment the PR URL on the GitHub issue. Move the issue to the `Review` column
-on the project board if one exists; otherwise leave it in `In Progress` for
-the CI to manage. Never merge and never enable auto-merge. End the pass.
+Comment the PR URL on the GitHub issue. Add the `review` label and remove
+`agent-ready` and `in-progress`. Never merge and never enable auto-merge.
+End the pass.
 
 ## 8. Blocked
 

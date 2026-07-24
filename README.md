@@ -46,7 +46,9 @@ First set up a GitHub Project board, then paste the agent-specific prompt into y
 ```text
 Set up a GitHub Project board for this repository.
 
-1. Check `gh auth status` and confirm I have write access.
+1. Check `gh auth status`. If it does not include `project` in the scopes, run
+   `gh auth refresh -s project` and follow the browser flow. Confirm the scopes
+   include both `repo` and `project`.
 2. Create a new Projects v2 board for this repo with the title "Development Board"
    and the description "gear-loop agent development board".
    Store the project ID for the next steps.

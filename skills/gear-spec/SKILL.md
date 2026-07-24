@@ -1,11 +1,11 @@
 ---
-name: finn-spec
-description: Interview the user about a raw idea until confident, then file a build-ready issue in Linear. Use when asked to run Finn-loop's spec interview, draft a queue-ready issue, or plan a feature. Interactive — requires the user present; never run unattended.
+name: gear-spec
+description: Interview the user about a raw idea until confident, then file a build-ready issue in GitHub Issues and add it to a GitHub Project board. Use when asked to run gear-loop's spec interview, draft a queue-ready issue, or plan a feature. Interactive — requires the user present; never run unattended.
 ---
 
 # Spec interview
 
-Turns a raw idea into a Linear issue so complete that a build agent needs
+Turns a raw idea into a GitHub issue so complete that a build agent needs
 nothing beyond the issue. Works like plan mode: research the codebase,
 interview the user in rounds until confident, draft, confirm, file. The user
 is the product brain; you are the codebase brain. Never guess product
@@ -85,12 +85,60 @@ Rules for the draft:
 ## 4. Confirm and file
 
 Show the full draft in chat and get the user's go-ahead. Then create the
-issue on the configured `TEAM` Linear team (via the Linear connector) with
-the draft as the body. Report the exact issue identifier and URL returned by
-Linear; later skills use that identifier rather than guessing it.
+issue on GitHub with the draft as the body and apply the `agent-ready` label
+if the user says to queue it immediately (otherwise leave it unlabelled until
+the user reviews). Add the issue to the configured GitHub Project board.
+
+Use the GitHub API via `gh`:
+
+```bash
+gh issue create \
+  --title "Brief descriptive title" \
+  --label "agent-ready" \
+  --label "spec-drafted" \
+  --body-file - \
+  --project "Project Name" \
+  --project-field "Column=agent-ready"
+```
+
+If `--project-field` is not supported by your `gh` version, use the GraphQL
+API or the Projects v2 API directly:
+
+```bash
+# Get the project ID
+gh api graphql -f query='
+  query($owner: String!, $name: String!) {
+    repository(owner: $owner, name: $name) {
+      projectV2(first: 1) {
+        nodes { id }
+      }
+    }
+  }
+' -f owner=ORG -F name=REPO | jq -r '.data.repository.projectV2.nodes[0].id'
+
+# Create the issue first, then add the project card
+ISSUE_NUMBER=$(gh issue create --title "..." --body "..." --json id | jq -r '.number')
+PROJECT_ID="<project-id>"
+FIELD_ID="<column-field-id>"
+CONTENT_ID="<issue-node-id>"
+ITEM_ID=$(gh api /projects/v2/projects/$PROJECT_ID/items -X POST \
+  -H "Authorization: Bearer $GH_TOKEN" \
+  --data "{\"field_id\":$FIELD_ID,\"value\":{\"type\":2,\"content_id\":\"$CONTENT_ID\"}}" \
+  | jq -r '.id')
+```
+
+Or use the simpler `gh project` CLI if available (GitHub CLI >= 2.60):
+
+```bash
+gh issue create --title "..." --body "..." --json labels='["agent-ready"]'
+gh project item-add <PROJECT_ID> --id <ISSUE_NUMBER>
+```
+
+Report the exact issue number and URL (`#NNN`); the build skill uses the issue
+number to find the contract.
 
 ## Hard rule
 
-Never apply the `agent-ready` label. The user applies it in Linear after a
-final read — that label is the approval gate between "idea" and "an agent
-builds it".
+Do not apply `agent-ready` automatically. The user applies it after a final
+read — that label is the approval gate between "idea" and "an agent builds
+it".

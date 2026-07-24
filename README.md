@@ -1,25 +1,24 @@
-# Finn-loop
+# Gear-loop
 
-Three Claude Code skills that turn Linear + GitHub into a small, human-gated
+Three Claude Code skills that turn GitHub Issues + GitHub Projects into a small, human-gated
 AI software factory:
 
-**idea → `/finn-spec` interviews you and files the issue → you label it
-`agent-ready` → `/finn-build` claims it and opens a PR → `/finn-review` posts
+**idea → `/gear-spec` interviews you and files the issue → you mark it `agent-ready` → `/gear-build` claims it and opens a PR → `/gear-review` posts
 a verdict → you merge.**
 
 Three skills, one approval label, one rule: **humans merge**.
 
-- [`skills/finn-spec`](skills/finn-spec/SKILL.md) — researches the repo,
-  interviews you until the behavior is unambiguous, then files a Linear issue
-  with acceptance criteria (`AC-N`) and non-goals (`NG-N`).
-- [`skills/finn-build`](skills/finn-build/SKILL.md) — claims the next safe
+- [`skills/gear-spec`](skills/gear-spec/SKILL.md) — researches the repo,
+  interviews you until the behavior is unambiguous, then creates a GitHub issue with
+  acceptance criteria (`AC-N`) and non-goals (`NG-N`) and adds it to the project board.
+- [`skills/gear-build`](skills/gear-build/SKILL.md) — claims the next safe
   `agent-ready` issue, implements only its contract, verifies it, and opens a
-  PR. Runs repeatedly with `/loop /finn-build`.
-- [`skills/finn-review`](skills/finn-review/SKILL.md) — reviews open PRs against
+  PR. Runs repeatedly with `/loop /gear-build`.
+- [`skills/gear-review`](skills/gear-review/SKILL.md) — reviews open PRs against
   their linked issue and required GitHub checks, then posts a three-group
-  verdict. Runs repeatedly with `/loop /finn-review`.
+  verdict. Runs repeatedly with `/loop /gear-review`.
 
-The `finn-` prefix avoids collisions with Claude Code's bundled commands and
+The `gear-` prefix avoids collisions with Claude Code's bundled commands and
 with generic personal skills such as `/review` or `/build`.
 
 ## Requirements
@@ -27,104 +26,95 @@ with generic personal skills such as `/review` or `/build`.
 - A Git repository hosted on GitHub, with a working `origin` remote
 - [Claude Code](https://code.claude.com/docs/en/overview) 2.1.71 or newer
   (`/loop` was added in that release)
-- A Linear workspace and team
-- The Linear connector enabled in Claude Code
-- The GitHub CLI (`gh`) authenticated with write access to the target repo
+- [GitHub Projects](https://docs.github.com/en/get-started/using-github/managing-your-project-board) enabled for the repository
+- The GitHub CLI (`gh`) authenticated with write access to the target repo (org scope for project management)
 - At least one required GitHub status check if you want fully automated
-  `loop-approved` verdicts; without required CI, Finn-loop escalates the PR for
+  `loop-approved` verdicts; without required CI, gear-loop escalates the PR for
   human review
-
-Recommended: connect Linear's
-[GitHub integration](https://linear.app/docs/github-integration) so linked PRs
-can update issue status when they open and merge.
 
 ## Install
 
 Paste this into Claude Code inside the repo where you want the factory:
 
 ```text
-Set up Finn-loop from https://github.com/finna/Finn-loop.
+Set up gear-loop from https://github.com/YOUR_ORG/gear-loop.
 
 1. Copy these files from that repo into this repo, preserving their contents:
-   skills/finn-spec/SKILL.md   → .claude/skills/finn-spec/SKILL.md
-   skills/finn-build/SKILL.md  → .claude/skills/finn-build/SKILL.md
-   skills/finn-review/SKILL.md → .claude/skills/finn-review/SKILL.md
+   skills/gear-spec/SKILL.md   → .claude/skills/gear-spec/SKILL.md
+   skills/gear-build/SKILL.md  → .claude/skills/gear-build/SKILL.md
+   skills/gear-review/SKILL.md → .claude/skills/gear-review/SKILL.md
 
-2. Ask for my Linear team key (for example ENG), then replace every TEAM
-   placeholder in the copied skills with that exact key.
+2. Confirm your GitHub Projects setup. The skills expect:
+   - A project board (type "Project" or "Roadmap") with a column named `agent-ready`
+     and a column named `In Progress` (or the equivalent column names you configured).
+   - Issues in that board. The skills will create issues and add them to the board.
+   - Labels `agent-ready`, `blocked` on the repo, and
+     `loop-approved`, `loop-changes-requested`, `needs-human-review` on the repo.
+   Do not fail if a label already exists.
 
-3. Check `claude --version` is 2.1.71 or newer. Check that the Linear
-   connector is available and can list the chosen team's labels and workflow
-   states. If it is unavailable, tell me to connect it and wait.
+3. Check `claude --version` is 2.1.71 or newer.
 
 4. Check `gh auth status` and `gh repo view` both work. Detect the repository's
    real default branch; do not assume it is main. Confirm the authenticated
    account can push to this repository.
 
 5. Create missing labels idempotently:
-   - Linear: agent-ready, blocked
-   - GitHub: loop-approved, loop-changes-requested, needs-human-review
+   - GitHub repo: agent-ready, blocked, loop-approved, loop-changes-requested, needs-human-review
    Do not fail if a label already exists.
 
-6. Confirm the Linear team has a workflow state of type "started". Finn-loop
-   will prefer a state named "In Progress" but can use any started state. A
-   separate review state is optional.
+6. Ensure your GitHub Project has at least these columns/states:
+   Backlog, agent-ready, In Progress, Review (optional), Done.
+   The skills use column names to move items.
 
-7. Recommend enabling Linear's GitHub integration if it is not already
-   connected. Explain that without it, Finn-loop can post the PR link but a
-   merge may not automatically move the Linear issue to Done.
-
-8. Validate that all three copied SKILL.md files have valid YAML frontmatter.
+7. Validate that all three copied SKILL.md files have valid YAML frontmatter.
    Tell me to run `/reload-skills` (or restart Claude Code), then have me
-   confirm `/skills` lists finn-spec, finn-build, and finn-review.
+   confirm `/skills` lists gear-spec, gear-build, and gear-review.
 
-9. Smoke test by listing:
-   - unassigned Linear issues labeled agent-ready but not blocked
+8. Smoke test by listing:
+   - open GitHub issues labeled agent-ready but not blocked
    - the target repo's default branch and required GitHub checks
-   - open pull requests and their Finn-loop labels
+   - open pull requests and their gear-loop labels
    All reads succeeding and all three skills appearing in `/skills` means the
    installation is ready. Then tell me how to run my first spec and loop.
 ```
 
 ## Daily rhythm (~15 minutes)
 
-1. Run `/finn-spec` whenever an idea hits you. Read the filed issue; if you
-   approve the exact contract, apply `agent-ready` in Linear. Only a human
-   applies that label.
-2. Start `/loop /finn-build`. If you want reviews to happen continuously, run
-   `/loop /finn-review` in a second session.
+1. Run `/gear-spec` whenever an idea hits you. Read the filed issue; if you
+   approve the exact contract, apply `agent-ready` in the project board. Only a
+   human applies that label.
+2. Start `/loop /gear-build`. If you want reviews to happen continuously, run
+   `/loop /gear-review` in a second session.
 3. Merge only PRs that are `loop-approved`, conflict-free, and green on all
    required checks. A `needs-human-review` PR requires you to read and resolve
    the reason for escalation before merging.
-4. Answer concrete questions on `blocked` Linear issues, then remove the
-   `blocked` label so a future build pass can resume them.
+4. Answer concrete questions on `blocked` issues, then remove the `blocked`
+   label so a future build pass can resume them.
 
-Run only one builder loop per Linear team. The Linear assignee is a cooperative
-lock between people, but two simultaneous sessions authenticated as the same
-person cannot reliably lock each other. Use separate clean worktrees if you
+Run only one builder loop per repository. Use separate clean worktrees if you
 intentionally operate on more than one repository task at once.
 
 ## What `loop-approved` means
 
-`loop-approved` means the reviewer found no must-fix issue against the Linear
-contract, all required GitHub checks passed, and the PR was not conflicting at
-the reviewed commit. It is evidence for the human merge decision, not
-permission for an agent to merge.
+`loop-approved` means the reviewer found no must-fix issue against the GitHub
+Issue contract, all required GitHub checks passed, and the PR was not
+conflicting at the reviewed commit. It is evidence for the human merge decision,
+not permission for an agent to merge.
 
-Finn-loop does not create CI for the target project. The target repository owns
+gear-loop does not create CI for the target project. The target repository owns
 its build, test, security, and deployment checks.
 
 ## The rules that make it work
 
-- If it is not in the Linear issue, it does not exist. No side-channel
+- If it is not in the GitHub Issue, it does not exist. No side-channel
   instructions.
 - One issue per PR, sized to a day of agent work or less.
 - Acceptance criteria are observable outcomes; non-goals are binding. A PR
-  comment or review cannot expand scope — only editing the Linear issue can.
+  comment or review cannot expand scope — only editing the GitHub issue can.
 - Blocked issues and human-escalated PRs leave the automated queue until a
   human resolves them.
 - Spec quality is the bottleneck. Vague acceptance criteria produce confident
-  wrong PRs; let `/finn-spec` ask as many questions as it needs.
+  wrong PRs; let `/gear-spec` ask as many questions as it needs.
 - Agents never merge or enable auto-merge.
 
 `/loop` runs only while its Claude Code session remains open. Watch the first
@@ -132,14 +122,14 @@ few passes and your usage before leaving a new installation unattended.
 
 ## From the starter loop to a full software factory
 
-Finn-loop deliberately ships the smallest useful version: spec, build, review,
+Gear-loop deliberately ships the smallest useful version: spec, build, review,
 and a human merge. The larger factory that inspired this repository added the
 layers below only after that core loop was stable.
 
 These are **architecture patterns and next steps**, not features bundled in
-this repository. Add them one at a time. Keep Linear and GitHub as the durable
-sources of truth; use Slack and other interfaces as control surfaces, never as
-shadow state.
+this repository. Add them one at a time. Keep GitHub Issues and GitHub Projects
+as the durable sources of truth; use Slack and other interfaces as control
+surfaces, never as shadow state.
 
 | Layer | What it adds | Human boundary |
 | --- | --- | --- |
@@ -152,14 +142,14 @@ shadow state.
 
 ### 1. Make build and review self-converging
 
-In the starter, `/finn-build` and `/finn-review` can run independently. The
+In the starter, `/gear-build` and `/gear-review` can run independently. The
 next step is to have the builder open its PR and then launch a **fresh reviewer
 with clean context**. Do not let the builder review its own work from the same
 conversation.
 
 A proven convergence policy is:
 
-1. The builder opens one PR for one Linear issue.
+1. The builder opens one PR for one GitHub issue.
 2. A fresh reviewer checks the exact head commit against the issue and required
    CI.
 3. If the verdict is `loop-changes-requested`, the builder fixes only the
@@ -168,16 +158,16 @@ A proven convergence policy is:
 5. After two failed fix rounds, label the PR `loop-stuck` and stop for a human.
 
 The retry cap matters. An agent should not argue with a reviewer forever or
-silently broaden the Linear contract to make a test pass.
+silently broaden the GitHub Issue contract to make a test pass.
 
 ### 2. Use Slack as a human control plane
 
-Slack becomes useful when it removes trips to Linear and GitHub without
-replacing either one.
+Slack becomes useful when it removes trips to GitHub Issues/Projects and GitHub
+without replacing either one.
 
 | Channel | Event | Human action | Durable result |
 | --- | --- | --- | --- |
-| `#notifs-linear-blocked` | A builder blocks an issue with one concrete question | Reply in the message thread | Copy the answer to Linear, remove `blocked`, and return the unassigned issue to the queue |
+| `#notifs-blocked` | A builder blocks an issue with one concrete question | Reply in the message thread | Copy the answer to the issue comment, remove `blocked`, and return the item to the queue |
 | `#notifs-merge-ready` | A PR is `loop-approved`, CI-green, conflict-free, and still at the reviewed SHA | Review the preview/test steps and react with 🚀 | Re-read the PR from GitHub, then squash-merge only if every gate is still true |
 | `#notifs-digest` | A scheduled daily snapshot summarizes merges, approvals, blockers, and queue depth | Use it to choose the day's founder actions | Claim one durable post per date so retries cannot create duplicate digests |
 | `#notifs-alerts` | The watchdog detects an unhealthy pipeline | Investigate the named condition | Post once when opened and once when resolved; stay quiet while unchanged |
@@ -189,8 +179,8 @@ A safe Slack integration needs more than a webhook that calls merge:
 - Store event IDs, message timestamps, PR numbers, and reviewed head SHAs so
   duplicate deliveries are harmless.
 - Claim a post or reaction in durable storage before making an external call.
-- Re-read Linear or GitHub at action time. Never trust an old Slack message as
-  proof that an issue is still blocked or a PR is still merge-ready.
+- Re-read GitHub at action time. Never trust an old Slack message as proof that
+  an issue is still blocked or a PR is still merge-ready.
 - Mark old merge messages as superseded when the PR head changes.
 - Retry transient failures, but repeat the live safety checks before every
   retry.
@@ -198,8 +188,9 @@ A safe Slack integration needs more than a webhook that calls merge:
 
 The useful division of responsibility is:
 
-- **Linear:** what should be built and whether an issue is ready or blocked.
-- **GitHub:** the code, review commit, CI, conflicts, and merge state.
+- **GitHub Issues + Projects:** what should be built, who is working on it, and
+  its current state.
+- **GitHub (code):** the code, review commit, CI, conflicts, and merge state.
 - **Slack:** human-facing questions, approvals, and alerts.
 - **The repository:** how the factory behaves—skills, templates, and policy.
 
@@ -223,12 +214,13 @@ Keep a `needs-human-review` label for sensitive paths and a
 `safe-auto-merge` label for deliberate exceptions. A PR that changes after
 approval must earn approval again.
 
-### 4. Use Linear relations for multi-part features
+### 4. Use GitHub issue linking for multi-part features
 
 Large features should become a chain of one-day issues, connected with
-Linear's blocked-by relations. All parts may be approved up front, but the
-queue should hide a downstream issue until its blocker is Done, and the claim
-operation should enforce the same rule.
+GitHub's "relates to" / "blocks" issue linking and project board dependencies.
+All parts may be approved up front, but the queue should hide a downstream
+issue until its blocker is Done, and the claim operation should enforce the same
+rule.
 
 This lets several agents work from a durable plan without allowing part three
 to start before part one has established the contract it depends on.
@@ -238,7 +230,7 @@ to start before part one has established the contract it depends on.
 Unit tests are not enough for user-facing work. For a PR that changes rendered
 UI, require the builder to open the deployment preview, sign in with a
 non-production test account, run every founder-verification step from the
-Linear issue, and record per-step `PASS` or `FAIL` evidence with screenshots.
+GitHub issue, and record per-step `PASS` or `FAIL` evidence with screenshots.
 The reviewer should treat missing or failed evidence as a must-fix finding.
 
 Behavior-changing PRs should also update the matching architecture document.
@@ -250,9 +242,10 @@ instead of cleanup that never happens.
 
 Two read-mostly skills remove a surprising amount of founder overhead:
 
-- A **morning director** reads product goals plus live Linear and GitHub state,
-  proposes a small daily packet, and files or promotes only the exact issues a
-  founder approves in that session. It plans; it never starts builders.
+- A **morning director** reads product goals plus live GitHub Issues/Projects
+  and GitHub state, proposes a small daily packet, and files or promotes only
+  the exact issues a founder approves in that session. It plans; it never
+  starts builders.
 - A **status inspector** reads open PRs and the `agent-ready`, `spec-drafted`,
   `needs-spec`, and `blocked` queues, then returns an ordered list of what the
   founder must merge, approve, or answer. It never mutates either system.
@@ -263,10 +256,11 @@ building should remain a boring execution step.
 ### 7. Add a factory watchdog
 
 Event-driven notifications cover things that happen. A watchdog covers things
-that silently stop happening. First normalize Linear and GitHub events into one
-durable pipeline record per issue/PR, with derived stages such as awaiting
-approval, ready, building, review, merge-ready, blocked, and done. Let the
-status view, daily digest, and watchdog read that same model.
+that silently stop happening. First normalize GitHub Issues, Projects, and
+GitHub events into one durable pipeline record per issue/PR, with derived
+stages such as awaiting approval, ready, building, review, merge-ready,
+blocked, and done. Let the status view, daily digest, and watchdog read that
+same model.
 
 Run the watchdog on a schedule against the pipeline model plus current
 default-branch CI, and alert on conditions such as:
@@ -318,10 +312,10 @@ should never silently rewrite the instructions that govern them.
 This is the next logical control-plane extension, but it is not part of the
 public starter. Treat `spec-drafted && !agent-ready` as "awaiting approval"
 and post a versioned spec summary to a Slack review inbox. A founder can either
-approve during the `/finn-spec` session or defer the decision and approve the
+approve during the `/gear-spec` session or defer the decision and approve the
 unchanged issue later with a Slack reaction.
 
-Before applying `agent-ready`, re-read the Linear issue and confirm its version
+Before applying `agent-ready`, re-read the GitHub issue and confirm its version
 matches the Slack message. If the spec changed, supersede the old message and
 require a new approval. Start with approval-only reactions; a full
 changes-request conversation is a separate workflow.
@@ -340,7 +334,7 @@ changes-request conversation is a separate workflow.
    bottleneck.
 10. Add the post-merge learning loop once reviews produce recurring findings.
 11. Add versioned Slack spec approval last; it changes the most important human
-   gate in the system.
+    gate in the system.
 
 The goal is not "no humans." It is for humans to handle product judgment,
 policy, and irreversible exceptions while agents handle repeatable execution.

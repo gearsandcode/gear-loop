@@ -40,9 +40,11 @@ Issue and PR lifecycle is tracked by labels, not project columns:
 - **needs-human-review** — escalated; human decision required
 
 ```bash
+gh label create spec-drafted --color "58A6FF" --description "Issue drafted, waiting user approval" || true
 gh label create agent-ready --color "52FF5A" --description "Agent can work on this" || true
-gh label create blocked --color "FF5733" --description "Blocked by external dependency" || true
+gh label create in-progress --color "0E8A16" --description "Agent is building it" || true
 gh label create review --color "B60205" --description "Ready for PR review" || true
+gh label create blocked --color "FF5733" --description "Blocked by external dependency" || true
 gh label create loop-approved --color "0e8a16" --description "gear-loop reviewer approved" || true
 gh label create loop-changes-requested --color "d4c5f9" --description "Changes requested by gear-loop reviewer" || true
 gh label create needs-human-review --color "bfd4f2" --description "Escalated — human decision required" || true

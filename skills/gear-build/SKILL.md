@@ -63,11 +63,38 @@ somebody else, or no longer `agent-ready`, do not work it and return to step 2.
 The assignee prevents different people from taking the same issue. Only one
 builder loop may run per repository at a time.
 
-## 4. Read
+## 4. Read and validate
 
-Fetch the full issue including comments and linked PRs. Implement only its
-acceptance criteria. Non-goals are binding. Compare every `AC-N` against every
-`NG-N` before editing. No unrelated changes and no opportunistic refactors.
+Before building, verify the issue meets the spec skill's requirements:
+
+1. **Has AC-N IDs.** Every acceptance criterion has a stable `AC-N` prefix. If
+   any AC lacks one, stop and tell the user — do not guess numbers.
+
+2. **Has NG-N IDs.** Every non-goal has a stable `NG-N` prefix. Non-goals can
+   be grouped (e.g., "No W/A/D movement or dash") without individual IDs if
+   they form a single coherent scope boundary.
+
+3. **No AC depends on a non-goal.** Scan the AC text: if an acceptance criterion
+   requires behavior that a non-goal explicitly excludes (e.g., AC says "drinks"
+   and NG says "No food or beverages"), stop and report the conflict to the
+   user.
+
+4. **Fits in one day.** Rough-size the issue: if it has more than ~5 ACs that
+   touch different files, or spans architecture decisions (framework choices,
+   data model design, API contracts), it is too big. Tell the user it needs
+   splitting into smaller issues.
+
+5. **The issue was researched, not guessed.** Check the "Relevant files" section.
+   If it lists files that clearly do not exist (e.g., `src/Player.ts` in a
+   fresh project), or references decisions the agent could not have known
+   (framework, library, architecture), report this to the user.
+
+If any check fails, apply the `needs-human-review` label, comment the specific
+failure with the AC/N IDs involved, unassign yourself, and end the pass.
+
+If all checks pass, proceed to build. Implement only the acceptance criteria.
+Non-goals are binding. Compare every `AC-N` against every `NG-N` before editing.
+No unrelated changes and no opportunistic refactors.
 
 If an acceptance criterion is ambiguous or conflicts with a non-goal, go to
 step 8. Never guess.

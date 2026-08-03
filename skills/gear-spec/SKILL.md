@@ -84,22 +84,33 @@ Rules for the draft:
 
 ## 4. Confirm and file
 
-Show the full draft in chat and get the user's go-ahead. Then create the
-issue on GitHub with the draft as the body and apply the `agent-ready` label
-if the user says to queue it immediately (otherwise leave it unlabelled until
-the user reviews). Add the issue to the configured GitHub Project board.
+Do the following in order:
 
-Create the issue and add it to the project board:
+1. **Create any missing labels.** Before running `gh issue create`, check that
+   `spec-drafted` exists in the target repo. If it does not, run:
+   ```bash
+   gh label create spec-drafted --color "58A6FF" \
+     --description "Issue drafted, waiting user approval"
+   ```
+   Do not skip this step. Labels must exist before the issue command runs.
 
-```bash
-gh issue create \
-  --title "Brief descriptive title" \
-  --label "spec-drafted" \
-  --body-file -
+2. **Create the issue.** Paste the draft as the body using `--body-file -`,
+   include the `--label "spec-drafted"` flag, and provide the title:
+   ```bash
+   gh issue create --title "<title>" --label "spec-drafted" --body-file -
+   # Type or paste the body, then press Ctrl+D to submit
+   ```
 
-# Add to project board after creation
-gh project item-add <PROJECT_ID> --id <ISSUE_NUMBER>
-```
+3. **Verify the label was applied.** Run `gh issue view <NUMBER> --json labels`
+   and confirm `spec-drafted` appears in the labels array. If it is missing,
+   the issue was created without labels — re-run with `gh issue edit <N>
+   --add-label spec-drafted`.
+
+4. **Add to project board.** Run `gh project item-add <PROJECT_ID> --id
+   <ISSUE_NUMBER>`. This is optional if the project is not yet configured.
+
+Report the exact issue number and URL (`#NNN`); the build skill uses the issue
+number to find the contract.
 
 Issue status is tracked by labels, not project columns:
 
@@ -115,5 +126,5 @@ number to find the contract.
 ## Hard rule
 
 Do not apply `agent-ready` automatically. The user applies it after a final
-read   that label is the approval gate between "idea" and "an agent builds
+read: that label is the approval gate between "idea" and "an agent builds
 it".

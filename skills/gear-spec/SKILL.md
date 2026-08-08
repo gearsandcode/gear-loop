@@ -25,11 +25,11 @@ gh label create loop-in-progress --color "0E8A16" \
 gh label create loop-review --color "B60205" \
   --description "Ready for PR review"
 gh label create loop-approved --color "0e8a16" \
-  --description "gear-loop reviewer approved"
+  --description "loop reviewer approved"
 gh label create loop-blocked --color "FF5733" \
   --description "Blocked by external dependency"
 gh label create loop-changes-requested --color "d4c5f9" \
-  --description "Changes requested by gear-loop reviewer"
+  --description "Changes requested by loop reviewer"
 gh label create loop-needs-human-review --color "bfd4f2" \
   --description "Escalated — human decision required"
 ```
@@ -121,8 +121,20 @@ Do the following in order:
    the issue was created without labels — re-run with `gh issue edit <N>
    --add-label loop-spec-drafted`.
 
-3. **Add to project board.** Run `gh project item-add <PROJECT_ID> --id
-   <ISSUE_NUMBER>`. This is optional if the project is not yet configured.
+3. **Add to project board.** List all projects the account can see:
+   ```bash
+   gh project list --limit 10 --json title,number,id
+   ```
+   Look for one whose title matches the repository slug derived from your
+   remote (`git remote get-url origin | sed 's#.*github.com/##;s#\.git##'`). If one matches, add the issue directly:
+   ```bash
+   gh project item-add "<PROJECT_ID>" --id "<ISSUE_NUMBER>"
+   ```
+   If none matches, tell the user which projects you found, propose a title
+   like `<repo-name> tracking`, and ask them to either confirm it, supply a
+   different title, or pick one of the visible projects. If they confirm a new
+   title, create the project first with `gh project create`, then add the
+   issue. If they pick an existing project, use its ID.
 
 Report the exact issue number and URL (`#NNN`); the build skill uses the issue
 number to find the contract.

@@ -1,6 +1,6 @@
 ---
 name: gear-build
-description: Claim the next safe agent-ready issue from GitHub Issues, implement it, and open a PR. Use when asked to run gear-loop's builder, work the approved queue, or fix gear-loop review feedback. Designed for /loop; one pass does one unit of work.
+description: Claim the next safe loop-agent-ready issue from GitHub Issues, implement it, and open a PR. Use when asked to run gear-loop's builder, work the approved queue, or fix gear-loop review feedback. Designed for /loop; one pass does one unit of work.
 ---
 
 # Gear-loop builder
@@ -28,7 +28,7 @@ List open PRs labeled `loop-changes-requested`, including their labels:
 gh pr list --state open --label loop-changes-requested --json number,title,headRefName,headRefOid,labels,updatedAt,url
 ```
 
-Skip every PR carrying `needs-human-review`; it has left the automated repair
+Skip every PR carrying `loop-needs-human-review`; it has left the automated repair
 queue until a human resolves the escalation.
 
 If any PR remains, choose the least recently updated one. Read its linked
@@ -38,7 +38,7 @@ push, remove `loop-changes-requested`, and comment with what changed. End this
 pass.
 
 If a proposed fix would cross an issue non-goal or requires a product decision,
-do not implement it. Comment the exact conflict, add `needs-human-review`,
+do not implement it. Comment the exact conflict, add `loop-needs-human-review`,
 remove `loop-changes-requested`, and end the pass. This prevents the next loop
 iteration from retrying a decision only a human can make.
 
@@ -47,18 +47,18 @@ iteration from retrying a decision only a human can make.
 Using `gh`, list issues that meet every condition:
 
 ```bash
-gh issue list --state open --label agent-ready --label ~blocked --json number,title,labels,state,assignee,updatedAt,url
+gh issue list --state open --label loop-agent-ready --label ~loop-blocked --json number,title,labels,state,assignee,updatedAt,url
 ```
 
 Sort by priority (if prioritized), then oldest first. If the queue is empty,
-say so and end the pass. Do not invent work and do not pick a blocked issue.
+say so and end the pass. Do not invent work and do not pick a loop-blocked issue.
 
 ## 3. Claim (the cooperative lock)
 
 Assign yourself to the issue (`gh issue edit --assignee <user>`) and add the
-`in-progress` label. Claim before reading deeply or writing code. Re-fetch the
+`loop-in-progress` label. Claim before reading deeply or writing code. Re-fetch the
 issue immediately after the update; if it is unassignable, assigned to
-somebody else, or no longer `agent-ready`, do not work it and return to step 2.
+somebody else, or no longer `loop-agent-ready`, do not work it and return to step 2.
 
 The assignee prevents different people from taking the same issue. Only one
 builder loop may run per repository at a time.
@@ -89,7 +89,7 @@ Before building, verify the issue meets the spec skill's requirements:
    fresh project), or references decisions the agent could not have known
    (framework, library, architecture), report this to the user.
 
-If any check fails, apply the `needs-human-review` label, comment the specific
+If any check fails, apply the `loop-needs-human-review` label, comment the specific
 failure with the AC/N IDs involved, unassign yourself, and end the pass.
 
 If all checks pass, proceed to build. Implement only the acceptance criteria.
@@ -134,15 +134,15 @@ Push and open a PR with `gh pr create`. Its description must include:
 If `Other behavior changes: None` is not true, stop and get the GitHub issue
 amended before opening the PR.
 
-Comment the PR URL on the GitHub issue. Add the `review` label and remove
-`agent-ready` and `in-progress`. Never merge and never enable auto-merge.
+Comment the PR URL on the GitHub issue. Add the `loop-review` label and remove
+`loop-agent-ready` and `loop-in-progress`. Never merge and never enable auto-merge.
 End the pass.
 
 ## 8. Blocked
 
 Comment one specific question a human can answer asynchronously on the issue,
-apply the `blocked` label, and unassign yourself. Leave `agent-ready` in place:
-the pick query explicitly excludes `blocked`, so the issue safely reappears
+apply the `loop-blocked` label, and unassign yourself. Leave `loop-agent-ready` in place:
+the pick query explicitly excludes `loop-blocked`, so the issue safely reappears
 only after a human answers and removes that label.
 
 Never use "this is unclear" as the question. State the exact decision, the

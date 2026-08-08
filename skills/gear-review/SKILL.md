@@ -17,7 +17,7 @@ Skip drafts. For each PR, find the latest comment whose first line is
 `gear-loop review of COMMIT_SHA`.
 
 Skip a PR when that recorded SHA equals its current `headRefOid` and it already
-has `loop-approved`, `loop-changes-requested`, or `needs-human-review`. Review
+has `loop-approved`, `loop-changes-requested`, or `loop-needs-human-review`. Review
 it again when new commits landed after the recorded SHA. If nothing needs
 review, say so and end the pass.
 
@@ -67,9 +67,12 @@ pass.
 
 ## 4. Post one verdict
 
-Post one comment in this structure:
+Post exactly one comment on the PR. Follow this template — every heading
+marker (`##`) and every `<placeholder>` must appear in the final comment body.
+**The `##` headings inside the template are comment content, not nested
+sub-sections of this skill document.** Replace each `<...>` with concrete text.
 
-```md
+```
 gear-loop review of COMMIT_SHA
 
 CI: required checks passed | failed | not configured
@@ -77,35 +80,36 @@ Mergeability: clean | conflicting
 
 ## Review
 
-Summary: one or two plain-language sentences on what this PR does.
+<one to two plain-language sentences describing what the PR does>
 
 ## 1. Must fix before merge
 
-None.
+<None. OR a bulleted list of findings, each starting with [AC-N], [DEFECT],
+[SECURITY], or [CI].>
 
 ## 2. Should fix soon
 
-None.
+<None. OR a bulleted list of non-critical findings.>
 
 ## 3. Safe to merge
 
-Yes: automated review evidence is complete. A human still makes the merge decision.
+<Yes: automated review evidence is complete. OR No: reasons why a human decision is required.>
 ```
 
 Then set labels based on the verdict, checking existing labels before removing
 them so an absent label does not fail the command:
 
 - No must-fix and no new escalation: add `loop-approved`; remove
-  `loop-changes-requested`. Preserve a pre-existing `needs-human-review` label
+  `loop-changes-requested`. Preserve a pre-existing `loop-needs-human-review` label
   because it may represent a separate high-risk human gate.
 - Must-fix present: add `loop-changes-requested`; remove `loop-approved`.
-- Scope conflict or no required CI: add `needs-human-review`; remove both
+- Scope conflict or no required CI: add `loop-needs-human-review`; remove both
   `loop-approved` and `loop-changes-requested`; set "Safe to merge" to
   `No: human decision required.`
 
 The escalation path deliberately leaves the automated repair queue. A human
 must resolve the reason, change the issue or repository configuration as
-needed, and remove `needs-human-review` before gear-loop reviews that unchanged
+needed, and remove `loop-needs-human-review` before gear-loop reviews that unchanged
 commit again.
 
 ## 5. Hard limits

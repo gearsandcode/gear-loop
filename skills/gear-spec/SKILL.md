@@ -11,6 +11,29 @@ interview the user in rounds until confident, draft, confirm, file. The user
 is the product brain; you are the codebase brain. Never guess product
 decisions.
 
+## 0. Create all loop labels
+
+Every label the loop skills reference must exist. Run this first — it is
+idempotent, a duplicate name on `gh label create` is a no-op:
+```bash
+gh label create loop-spec-drafted --color "58A6FF" \
+  --description "Issue drafted, waiting user approval"
+gh label create loop-agent-ready --color "52FF5A" \
+  --description "Agent can work on this"
+gh label create loop-in-progress --color "0E8A16" \
+  --description "Agent is building it"
+gh label create loop-review --color "B60205" \
+  --description "Ready for PR review"
+gh label create loop-approved --color "0e8a16" \
+  --description "gear-loop reviewer approved"
+gh label create loop-blocked --color "FF5733" \
+  --description "Blocked by external dependency"
+gh label create loop-changes-requested --color "d4c5f9" \
+  --description "Changes requested by gear-loop reviewer"
+gh label create loop-needs-human-review --color "bfd4f2" \
+  --description "Escalated — human decision required"
+```
+
 ## 1. Research before asking
 
 Read the relevant code first. Find which files are involved, what patterns
@@ -86,27 +109,19 @@ Rules for the draft:
 
 Do the following in order:
 
-1. **Create any missing labels.** Before running `gh issue create`, check that
-   `spec-drafted` exists in the target repo. If it does not, run:
+1. **Create the issue.** Paste the draft as the body using `--body-file -`,
+   include the `--label "loop-spec-drafted"` flag, and provide the title:
    ```bash
-   gh label create spec-drafted --color "58A6FF" \
-     --description "Issue drafted, waiting user approval"
-   ```
-   Do not skip this step. Labels must exist before the issue command runs.
-
-2. **Create the issue.** Paste the draft as the body using `--body-file -`,
-   include the `--label "spec-drafted"` flag, and provide the title:
-   ```bash
-   gh issue create --title "<title>" --label "spec-drafted" --body-file -
+   gh issue create --title "<title>" --label "loop-spec-drafted" --body-file -
    # Type or paste the body, then press Ctrl+D to submit
    ```
 
-3. **Verify the label was applied.** Run `gh issue view <NUMBER> --json labels`
-   and confirm `spec-drafted` appears in the labels array. If it is missing,
+2. **Verify the label was applied.** Run `gh issue view <NUMBER> --json labels`
+   and confirm `loop-spec-drafted` appears in the labels array. If it is missing,
    the issue was created without labels — re-run with `gh issue edit <N>
-   --add-label spec-drafted`.
+   --add-label loop-spec-drafted`.
 
-4. **Add to project board.** Run `gh project item-add <PROJECT_ID> --id
+3. **Add to project board.** Run `gh project item-add <PROJECT_ID> --id
    <ISSUE_NUMBER>`. This is optional if the project is not yet configured.
 
 Report the exact issue number and URL (`#NNN`); the build skill uses the issue
@@ -114,17 +129,17 @@ number to find the contract.
 
 Issue status is tracked by labels, not project columns:
 
-- **spec-drafted**: issue filed, waiting user approval
-- **agent-ready**: user approved; build agent may work it (remove when claimed)
-- **in-progress**: agent is building it
-- **review**: PR opened, waiting review
-- **blocked**: waiting on a human decision (remove after resolution)
+- **loop-spec-drafted**: issue filed, waiting user approval
+- **loop-agent-ready**: user approved; build agent may work it (remove when claimed)
+- **loop-in-progress**: agent is building it
+- **loop-review**: PR opened, waiting review
+- **loop-blocked**: waiting on a human decision (remove after resolution)
 
 Report the exact issue number and URL (`#NNN`); the build skill uses the issue
 number to find the contract.
 
 ## Hard rule
 
-Do not apply `agent-ready` automatically. The user applies it after a final
+Do not apply `loop-agent-ready` automatically. The user applies it after a final
 read: that label is the approval gate between "idea" and "an agent builds
 it".

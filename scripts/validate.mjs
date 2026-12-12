@@ -56,7 +56,7 @@ for (const match of readme.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
 const build = read("skills/gear-build/SKILL.md");
 const review = read("skills/gear-review/SKILL.md");
 const requiredContracts = [
-  [build.includes("~blocked") || build.includes("not labeled `blocked`") || build.includes("exclude `blocked`"), "builder must exclude blocked issues"],
+  [build.includes("~loop-blocked") || build.includes("~blocked") || build.includes("not labeled `blocked`") || build.includes("exclude `blocked`"), "builder must exclude blocked issues"],
   [build.includes("remove `loop-changes-requested`"), "builder escalation must leave the repair queue"],
   [build.includes("defaultBranchRef"), "builder must detect the default branch"],
   [build.includes("git status --porcelain"), "builder must protect dirty worktrees"],

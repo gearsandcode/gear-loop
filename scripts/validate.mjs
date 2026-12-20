@@ -62,6 +62,7 @@ const requiredContracts = [
   [build.includes("git status --porcelain"), "builder must protect dirty worktrees"],
   [review.includes("gh pr checks NUMBER --required") || review.includes("gh pr checks"), "reviewer must inspect required checks"],
   [review.includes("gear-loop review of COMMIT_SHA"), "reviewer must record the reviewed SHA"],
+  [review.includes("Track should-fix findings") && review.includes("Never add\n   `loop-agent-ready`"), "reviewer must offer should-fix issues as drafts, never agent-ready"],
   [readme.includes("/reload-skills"), "installer must reload newly copied skills"],
 ];
 

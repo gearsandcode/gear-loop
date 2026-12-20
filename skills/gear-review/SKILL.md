@@ -124,7 +124,35 @@ must resolve the reason, change the issue or repository configuration as
 needed, and remove `loop-needs-human-review` before gear-loop reviews that unchanged
 commit again.
 
-## 5. Hard limits
+## 5. Track should-fix findings
+
+Should-fix findings live only in the verdict comment, so nothing tracks them
+once the PR merges. After posting the verdict, handle each item in
+"2. Should fix soon":
+
+1. Skip an item that is already tracked: it names an open issue (`#NNN`), an
+   open issue already covers it (search with
+   `gh issue list --state open --search "<key words>"`), or an earlier gear-loop
+   review on this PR already filed or offered it.
+2. When the user is present (not a `/loop` pass), ask once, listing every
+   untracked item with a recommended answer for each: file an issue, or leave
+   it in the comment. Recommend filing for a real defect or gap, and leaving it
+   for a matter of taste or a note about older code that nothing depends on.
+3. For each item the user says to file, create an issue with the gear-spec
+   shape (Problem, Acceptance Criteria, Non-goals, Relevant files, Test
+   expectations, How to verify), sized small, that links the PR and the
+   verdict comment:
+   ```bash
+   gh issue create --title "<title>" --label "loop-spec-drafted" --body-file -
+   ```
+   Add it to the project board as gear-spec does. Never add
+   `loop-agent-ready`: the user approves follow-ups like any other issue.
+4. Edit the verdict comment so each filed item ends with `(tracked in #NNN)`.
+   This keeps one comment per review and stops a later pass offering it again.
+5. Under `/loop`, ask nothing and file nothing. End the comment's section 2
+   with `Untracked: N. Run gear-review with a human present to file them.`
+
+## 6. Hard limits
 
 - Never merge or enable auto-merge.
 - Never push commits to the PR branch.

@@ -16,9 +16,8 @@ Three skills, one approval label, one rule: **humans merge**.
   PR. Runs repeatedly with `/loop /gear-build`.
 - [`skills/gear-review`](skills/gear-review/SKILL.md) — reviews open PRs against
   their linked issue and required GitHub checks, then posts a three-group
-  verdict. With you present, it offers to file each untracked should-fix
-  finding as a `loop-spec-drafted` issue. Runs repeatedly with
-  `/loop /gear-review`.
+  verdict. It files each untracked should-fix finding automatically as a
+  `loop-spec-drafted` issue. Runs repeatedly with `/loop /gear-review`.
 
 The `gear-` prefix avoids collisions with Claude Code or opencode's bundled commands and
 with generic personal skills such as `/review` or `/build`.

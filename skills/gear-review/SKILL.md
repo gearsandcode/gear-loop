@@ -127,30 +127,52 @@ commit again.
 ## 5. Track should-fix findings
 
 Should-fix findings live only in the verdict comment, so nothing tracks them
-once the PR merges. After posting the verdict, handle each item in
-"2. Should fix soon":
+once the PR merges. After posting the verdict, file an issue for every untracked
+item in its "2. Should fix soon". Do this without asking, both with the user
+present and under `/loop`. Handle only the verdict you just posted, not the
+items in earlier reviews.
 
-1. Skip an item that is already tracked: it names an open issue (`#NNN`), an
-   open issue already covers it (search with
-   `gh issue list --state open --search "<key words>"`), or an earlier gear-loop
-   review on this PR already filed or offered it.
-2. When the user is present (not a `/loop` pass), ask once, listing every
-   untracked item with a recommended answer for each: file an issue, or leave
-   it in the comment. Recommend filing for a real defect or gap, and leaving it
-   for a matter of taste or a note about older code that nothing depends on.
-3. For each item the user says to file, create an issue with the gear-spec
-   shape (Problem, Acceptance Criteria, Non-goals, Relevant files, Test
-   expectations, How to verify), sized small, that links the PR and the
-   verdict comment:
+For each item:
+
+1. Check whether it is already tracked. Look up any issue it names, read the
+   earlier gear-loop reviews on this PR, and search open and closed issues:
+   ```bash
+   gh issue list --state all --search "<key words>" --json number,title,state,stateReason,url
+   ```
+   Create no issue when one of these is true:
+   - An issue covering it was closed as not planned (`NOT_PLANNED`). The user
+     declined it, so mark the item `(declined in #NNN)`.
+   - It names an open issue, an open issue already covers it, or an earlier
+     gear-loop review on this PR filed it. Mark the item `(tracked in #NNN)`.
+
+   An earlier review that only listed or offered the item, or marked it
+   `(not filed: <reason>)`, does not count as tracking it.
+2. Otherwise create an issue with the gear-spec shape (Problem, Acceptance
+   Criteria, Non-goals, Relevant files, Test expectations, How to verify), sized
+   small, that links the PR and the verdict comment:
    ```bash
    gh issue create --title "<title>" --label "loop-spec-drafted" --body-file -
    ```
-   Add it to the project board as gear-spec does. Never add
-   `loop-agent-ready`: the user approves follow-ups like any other issue.
-4. Edit the verdict comment so each filed item ends with `(tracked in #NNN)`.
-   This keeps one comment per review and stops a later pass offering it again.
-5. Under `/loop`, ask nothing and file nothing. End the comment's section 2
-   with `Untracked: N. Run gear-review with a human present to file them.`
+   Mark the item `(tracked in #NNN)`. Never add `loop-agent-ready`: the user
+   approves follow-ups like any other issue.
+3. If the issue cannot be created, mark the item `(not filed: <reason>)` and
+   continue with the next item. A later review of this PR tries it again if it
+   still applies.
+4. Add each new issue to the board whose title equals the repository name, with
+   the list and add commands in gear-spec step 4. Unlike gear-spec, never ask
+   about the board and never create one. If no board matches or a board command
+   fails, keep the issue and say in the final report that it is not on a board.
+
+Then edit the verdict comment once, so that every item in section 2 ends with
+its mark. Change nothing else in it, and do not post a second comment.
+`COMMENT_ID` is the number after `issuecomment-` in the comment's URL:
+
+```bash
+gh api --method PATCH "repos/{owner}/{repo}/issues/comments/COMMENT_ID" -F body=@<file with the full edited comment>
+```
+
+End with a report that lists the issues filed, the items not filed, and any
+issue that is not on a board.
 
 ## 6. Hard limits
 

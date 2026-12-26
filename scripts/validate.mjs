@@ -55,6 +55,7 @@ for (const match of readme.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
 
 const build = read("skills/gear-build/SKILL.md");
 const review = read("skills/gear-review/SKILL.md");
+const trackingStep = review.match(/^## 5\. Track should-fix findings\n([\s\S]*?)(?=^## )/m)?.[1] ?? "";
 const requiredContracts = [
   [build.includes("-label:loop-blocked") || build.includes("~blocked") || build.includes("not labeled `blocked`") || build.includes("exclude `blocked`"), "builder must exclude blocked issues"],
   [build.includes("remove `loop-changes-requested`"), "builder escalation must leave the repair queue"],
@@ -62,7 +63,8 @@ const requiredContracts = [
   [build.includes("git status --porcelain"), "builder must protect dirty worktrees"],
   [review.includes("gh pr checks NUMBER --required") || review.includes("gh pr checks"), "reviewer must inspect required checks"],
   [review.includes("gear-loop review of COMMIT_SHA"), "reviewer must record the reviewed SHA"],
-  [review.includes("Track should-fix findings") && review.includes("Never add\n   `loop-agent-ready`"), "reviewer must offer should-fix issues as drafts, never agent-ready"],
+  [/Never add\s+`loop-agent-ready`/.test(trackingStep), "reviewer must file should-fix issues as drafts, never agent-ready"],
+  [!/file\s+nothing|ask\s+once/i.test(trackingStep), "reviewer must file should-fix issues without asking"],
   [readme.includes("/reload-skills"), "installer must reload newly copied skills"],
 ];
 

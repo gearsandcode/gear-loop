@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.3.0](https://github.com/gearsandcode/gear-loop/compare/v0.2.0...v0.3.0) (2026-12-26)
+
+
+### Added
+
+* hand a pull request to a person after two failed repairs ([#92](https://github.com/gearsandcode/gear-loop/issues/92)) ([b486cec](https://github.com/gearsandcode/gear-loop/commit/b486cec4bd5ea0572296ca28a60d65ba250b9876))
+
+
+### Fixed
+
+* file issues from gear-spec without keyboard input ([#96](https://github.com/gearsandcode/gear-loop/issues/96)) ([f2dc3d9](https://github.com/gearsandcode/gear-loop/commit/f2dc3d945d9e62ab8c8421dd9b1fe7ded6885401))
+* give the install command a role on the page ([#100](https://github.com/gearsandcode/gear-loop/issues/100)) ([c5cd75d](https://github.com/gearsandcode/gear-loop/commit/c5cd75d3c65a051546d605568348b3c13b489667))
+
+
+### Documentation
+
+* add a one-page site and a link preview image ([#97](https://github.com/gearsandcode/gear-loop/issues/97)) ([11eb046](https://github.com/gearsandcode/gear-loop/commit/11eb0464b345223a53a897ffaa6a08c560ec6d43))
+* describe support for six coding agents ([#99](https://github.com/gearsandcode/gear-loop/issues/99)) ([1686570](https://github.com/gearsandcode/gear-loop/commit/1686570468350dccbdb040ec57a66dfc53a5c9e9))
+* link the roadmap to the public board ([#83](https://github.com/gearsandcode/gear-loop/issues/83)) ([b6ac359](https://github.com/gearsandcode/gear-loop/commit/b6ac359f9cb7e4101d8076157e5d5b6c94d8e25f))
+* make the opencode commands work in version 2 ([#95](https://github.com/gearsandcode/gear-loop/issues/95)) ([b006c53](https://github.com/gearsandcode/gear-loop/commit/b006c53b6b211a09e67f50a56fbf658cb4c9199c))
+* say what permissions a repeated build needs ([#102](https://github.com/gearsandcode/gear-loop/issues/102)) ([095df7c](https://github.com/gearsandcode/gear-loop/commit/095df7c7740117d06a6318de0d01bde0a0abf8bb))
+
 ## [0.2.0](https://github.com/gearsandcode/gear-loop/compare/v0.1.0...v0.2.0) (2026-12-26)
 
 

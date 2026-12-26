@@ -190,6 +190,10 @@ can do:
 `/loop` runs only while its Claude Code session remains open. Watch the first
 few passes and your usage before leaving a new installation unattended.
 
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to propose, make and check a change.
+
 ## Origins
 
 gear-loop is based on [Finn-loop](https://github.com/finna/Finn-loop) by Alex

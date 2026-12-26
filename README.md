@@ -92,6 +92,11 @@ Installing for one project adds the project folder from the table and a
 your first `/gear-build` pass, because gear-build stops when the working tree has
 uncommitted files. Installing for every project adds no files to the repository.
 
+If you use opencode, keep only one copy of the skills: install them for the project or
+for every project, not both. When there are two copies, opencode may load either one,
+so a pass can run an old version. To see which files it loads, run
+`opencode debug skill` in the project's folder.
+
 To update the skills later, run this in the project, or add `-g` if you installed
 them for every project:
 

@@ -53,10 +53,97 @@ for (const match of readme.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
   }
 }
 
+// gear-spec creates the labels, so its `gh label create` lines are the source of
+// truth. Collect every problem before failing, so one run lists them all.
+const labelPrefix = "loop-";
+const roadmapLabels = { "README.md": ["loop-stuck"] };
+
+function createdLabels(text) {
+  return [...text.matchAll(/^\s*gh label create\s+(?:"([^"]+)"|'([^']+)'|(\S+))/gm)].map(
+    (match) => match[1] ?? match[2] ?? match[3],
+  );
+}
+
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function unprefixedPatterns(name) {
+  const word = escapeRegExp(name);
+  if (name.includes("-")) {
+    return [new RegExp(`(?<!\\w)(?<!${labelPrefix})${word}(?![\\w-])`, "gi")];
+  }
+
+  // Ordinary words such as "blocked" count only where they are written as a label.
+  const end = "(?![\\w-])";
+  return [
+    new RegExp(`\`~?${word}\``, "g"),
+    new RegExp(`\\*\\*${word}:?\\*\\*`, "g"),
+    new RegExp(`gh label create\\s+["']?${word}${end}`, "g"),
+    new RegExp(`--(?:add-|remove-)?label[=\\s]+["']?(?:[\\w-]+,)*~?${word}${end}`, "g"),
+    new RegExp(`\\blabel:["']?${word}${end}`, "g"),
+    new RegExp(`\\blabell?ed\\s+["'\`*]*${word}${end}`, "g"),
+  ];
+}
+
+const labels = createdLabels(read("skills/gear-spec/SKILL.md"));
+const shortNames = labels
+  .filter((label) => label.startsWith(labelPrefix))
+  .map((label) => label.slice(labelPrefix.length));
+const labelProblems = [];
+
+if (labels.length === 0) {
+  labelProblems.push("skills/gear-spec/SKILL.md has no `gh label create` lines");
+}
+for (const label of labels) {
+  if (!label.startsWith(labelPrefix)) {
+    labelProblems.push(`skills/gear-spec/SKILL.md creates "${label}" without the ${labelPrefix} prefix`);
+  }
+}
+
+const labelFiles = ["README.md", "SETUP.md", ...skillNames.map((name) => `skills/${name}/SKILL.md`)];
+for (const file of labelFiles) {
+  const text = read(file);
+  const found = new Map();
+  const report = (index, name, problem) => {
+    const line = text.slice(0, index).split("\n").length;
+    found.set(`${line}:${name}`, { line, message: `${file}:${line} ${problem}` });
+  };
+
+  for (const name of shortNames) {
+    for (const pattern of unprefixedPatterns(name)) {
+      for (const match of text.matchAll(pattern)) {
+        // The name ends the match, so this is its line even when the match wraps.
+        const index = match.index + match[0].toLowerCase().lastIndexOf(name);
+        report(index, name, `uses "${name}" without the ${labelPrefix} prefix`);
+      }
+    }
+  }
+
+  const known = [...labels, ...(roadmapLabels[file] ?? [])];
+  for (const match of text.matchAll(/(?<![\w-])loop-[a-z0-9][\w-]*/gi)) {
+    if (labels.length > 0 && !known.includes(match[0].toLowerCase())) {
+      report(match.index, match[0], `uses "${match[0]}", which gear-spec does not create`);
+    }
+  }
+
+  const sorted = [...found.values()].sort((a, b) => a.line - b.line);
+  labelProblems.push(...sorted.map(({ message }) => message));
+}
+
+const setupLabels = createdLabels(read("SETUP.md"));
+for (const label of labels) {
+  if (!setupLabels.includes(label)) {
+    labelProblems.push(`SETUP.md has no \`gh label create\` line for "${label}"`);
+  }
+}
+
+assert(labelProblems.length === 0, `Label problems:\n${labelProblems.join("\n")}`);
+
 const build = read("skills/gear-build/SKILL.md");
 const review = read("skills/gear-review/SKILL.md");
 const requiredContracts = [
-  [build.includes("-label:loop-blocked") || build.includes("~blocked") || build.includes("not labeled `blocked`") || build.includes("exclude `blocked`"), "builder must exclude blocked issues"],
+  [build.includes("--label loop-agent-ready") && build.includes("-label:loop-blocked"), "builder must pick loop-agent-ready issues and exclude loop-blocked ones"],
   [build.includes("remove `loop-changes-requested`"), "builder escalation must leave the repair queue"],
   [build.includes("defaultBranchRef"), "builder must detect the default branch"],
   [build.includes("git status --porcelain"), "builder must protect dirty worktrees"],
@@ -76,4 +163,4 @@ assert(!readme.includes("skills/build/SKILL.md"), "README references the old bui
 assert(!readme.includes("skills/review/SKILL.md"), "README references the old review path");
 assert(!build.includes("origin/main"), "builder hardcodes origin/main");
 
-console.log(`Validated ${skillNames.length} skills, README links, and ${requiredContracts.length} safety contracts.`);
+console.log(`Validated ${skillNames.length} skills, ${labels.length} labels, README links, and ${requiredContracts.length} safety contracts.`);

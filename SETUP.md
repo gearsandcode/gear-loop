@@ -12,14 +12,28 @@ This guide covers setting up GitHub Projects and labels to work with gear-loop.
 
 ## Step 1: Create a project board
 
+Title the board with the repository name. gear-spec finds the board by that
+title. Get the owner and the name from inside the repository:
+
 ```bash
-gh project create \
-  --owner gearsandcode \
-  --title "Development Board" \
-  --description "Agent-driven development board for gear-loop"
+gh repo view --json owner --jq .owner.login
+gh repo view --json name --jq .name
 ```
 
-This returns a project ID (e.g. `PVT_...`). Note it.
+Create the board with those values:
+
+```bash
+gh project create \
+  --owner <OWNER> \
+  --title "<REPO_NAME>" \
+  --format json --jq .number
+```
+
+This prints the project number (e.g. `8`). Note it, then set the description:
+
+```bash
+gh project edit <PROJECT_NUMBER> --owner <OWNER> --description "Agent-driven development board for gear-loop"
+```
 
 Default Status field states (Todo, In Progress, Done) are sufficient.
 Issue lifecycle is tracked by **labels**, not project columns.
@@ -59,11 +73,12 @@ The `|| true` suppresses errors if labels already exist.
 gh label list
 
 # Check that project board exists
-gh project item-list <PROJECT_ID> --limit 5
+gh project item-list <PROJECT_NUMBER> --owner <OWNER> --limit 5
 
-# Create a test issue and verify it appears in the project
+# Create a test issue (this prints its URL) and verify it appears in the project
 gh issue create --title "gear-loop test" --label "loop-spec-drafted" --body "Test"
-gh project item-add <PROJECT_ID> --id <ISSUE_NUMBER>
+gh project item-add <PROJECT_NUMBER> --owner <OWNER> --url <ISSUE_URL>
+gh project item-list <PROJECT_NUMBER> --owner <OWNER>
 ```
 
 ## How the skills use labels (not columns)
@@ -74,7 +89,7 @@ the project board for visibility. It never applies `loop-agent-ready`. The user
 applies that label after a final read of the issue, and that is the approval.
 
 ### gear-build
-Finds `loop-agent-ready` issues via `gh issue list --label loop-agent-ready --label ~loop-blocked`.
+Finds `loop-agent-ready` issues via `gh issue list --label loop-agent-ready --search "-label:loop-blocked"`.
 Claims an issue by assigning it and adding the `loop-in-progress` label. When the PR
 is opened, adds the `loop-review` label and removes `loop-agent-ready` and `loop-in-progress`.
 
@@ -85,7 +100,7 @@ Reviews open PRs and sets `loop-approved`, `loop-changes-requested`, or
 ## Troubleshooting
 
 ### "No loop-agent-ready issues found" in builder
-- Check `gh issue list --label loop-agent-ready --label ~loop-blocked` returns issues.
+- Check `gh issue list --label loop-agent-ready --search "-label:loop-blocked"` returns issues.
 
 ### Skills cannot manage labels
 - Ensure your `GH_TOKEN` has `repo` scope. Run `gh auth status` to verify.
@@ -111,15 +126,15 @@ skip custom project states entirely — labels are the mechanism for tracking
 where issues/PRs are in the pipeline.
 
 ### Fine-grained PATs may lack `read:org` scope
-GitHub fine-grained PATs default without `read:org`, which `gh project create
---owner gearsandcode` needs to target an organization. **Workaround 1:** use
+GitHub fine-grained PATs default without `read:org`, which `gh project create`
+needs to target an organization. **Workaround 1:** use
 `--owner @me` instead to target your personal account. **Workaround 2:** switch
 to a classic PAT via `gh auth login --with-token`, which includes `repo`,
 `project`, and `admin:org` by default.
 
 ### Classic PAT missing `read:org` breaks project creation
 A classic PAT without `read:org` scope fails with "Resource not accessible by
-integration" on `gh project create --owner gearsandcode`. **Fix:** either
+integration" when `gh project create` targets an organization. **Fix:** either
 (1) go to GitHub → Settings → Developer settings → Personal access tokens →
 edit the token and add the `read:org` scope, or (2) use `--owner @me` to
 create the project under your personal account instead.

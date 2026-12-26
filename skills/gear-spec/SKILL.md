@@ -13,25 +13,26 @@ decisions.
 
 ## 0. Create all loop labels
 
-Every label the loop skills reference must exist. Run this first — it is
-idempotent, a duplicate name on `gh label create` is a no-op:
+Every label the loop skills reference must exist. Run this first. If a label
+already exists, `gh label create` fails and leaves it unchanged, and `|| true`
+lets the run continue:
 ```bash
 gh label create loop-spec-drafted --color "58A6FF" \
-  --description "Issue drafted, waiting user approval"
+  --description "Issue drafted, waiting user approval" || true
 gh label create loop-agent-ready --color "52FF5A" \
-  --description "Agent can work on this"
+  --description "Agent can work on this" || true
 gh label create loop-in-progress --color "0E8A16" \
-  --description "Agent is building it"
+  --description "Agent is building it" || true
 gh label create loop-review --color "B60205" \
-  --description "Ready for PR review"
+  --description "Ready for PR review" || true
 gh label create loop-approved --color "0e8a16" \
-  --description "loop reviewer approved"
+  --description "loop reviewer approved" || true
 gh label create loop-blocked --color "FF5733" \
-  --description "Blocked by external dependency"
+  --description "Blocked by external dependency" || true
 gh label create loop-changes-requested --color "d4c5f9" \
-  --description "Changes requested by loop reviewer"
+  --description "Changes requested by loop reviewer" || true
 gh label create loop-needs-human-review --color "bfd4f2" \
-  --description "Escalated — human decision required"
+  --description "Escalated — human decision required" || true
 ```
 
 ## 1. Research before asking
@@ -121,20 +122,27 @@ Do the following in order:
    the issue was created without labels — re-run with `gh issue edit <N>
    --add-label loop-spec-drafted`.
 
-3. **Add to project board.** List all projects the account can see:
+3. **Add to project board.** Get the repository owner and name, then list the
+   owner's boards:
    ```bash
-   gh project list --limit 10 --json title,number,id
+   gh repo view --json owner --jq .owner.login
+   gh repo view --json name --jq .name
+   gh project list --owner "<OWNER>" --limit 100 --format json --jq '.projects[] | {title, number, id}'
    ```
-   Look for one whose title matches the repository slug derived from your
-   remote (`git remote get-url origin | sed 's#.*github.com/##;s#\.git##'`). If one matches, add the issue directly:
+   Select the board whose title equals the repository name. If one matches, add
+   the issue directly, using the board's number and the issue's URL:
    ```bash
-   gh project item-add "<PROJECT_ID>" --id "<ISSUE_NUMBER>"
+   gh project item-add <PROJECT_NUMBER> --owner <OWNER> --url <ISSUE_URL>
    ```
-   If none matches, tell the user which projects you found, propose a title
-   like `<repo-name> tracking`, and ask them to either confirm it, supply a
+   If none matches, tell the user which projects you found, propose the
+   repository name as the title, and ask them to either confirm it, supply a
    different title, or pick one of the visible projects. If they confirm a new
-   title, create the project first with `gh project create`, then add the
-   issue. If they pick an existing project, use its ID.
+   title, create the project first, then add the issue using the number it
+   prints:
+   ```bash
+   gh project create --owner <OWNER> --title "<TITLE>" --format json --jq .number
+   ```
+   If they pick an existing project, use its number.
 
 Report the exact issue number and URL (`#NNN`); the build skill uses the issue
 number to find the contract.

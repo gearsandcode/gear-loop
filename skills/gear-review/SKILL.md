@@ -32,18 +32,43 @@ gh pr list --state open --json number,title,labels,isDraft,headRefOid,updatedAt,
 Skip drafts. For each PR, find the latest comment whose first line is
 `gear-loop review of COMMIT_SHA`.
 
-Skip a PR when that recorded SHA equals its current `headRefOid` and it already
-has `loop-approved`, `loop-changes-requested`, or `loop-needs-human-review`. Review
-it again when new commits landed after the recorded SHA.
+Review the PR when it has no such comment, or when new commits landed after the
+recorded SHA. When the recorded SHA equals the current `headRefOid`, that verdict
+already covers the commit, so use the first case that applies:
 
-Before you skip a PR for that reason, read "2. Should fix soon" in that
-verdict. If any item does not end with `(tracked in #NNN)`,
-`(declined in #NNN)` or `(not filed: <reason>)`, an earlier pass stopped before
-it finished filing. Finish step 5 for that verdict, then end the pass. Do not
-review the code again, post another comment, or change any label on the PR. If
-the section is "None" or every item has a mark, skip the PR.
+1. **The earlier pass stopped before labeling.** This applies when both of these
+   are true:
+   - The PR does not have the label that the posted verdict calls for under step
+     4: `loop-needs-human-review` for a scope conflict or required checks that
+     are not configured, otherwise `loop-changes-requested` for any must-fix
+     finding, otherwise `loop-approved`.
+   - None of those three labels was added or removed since the verdict comment
+     was created. List every such change with its time, and compare the times
+     with the comment's `created_at`:
+     ```bash
+     gh api --paginate "repos/{owner}/{repo}/issues/NUMBER/events" --jq '.[]
+       | select(.event == "labeled" or .event == "unlabeled")
+       | select(.label.name | IN("loop-approved", "loop-changes-requested", "loop-needs-human-review"))
+       | [.created_at, .event, .label.name] | @tsv'
+     ```
 
-If nothing needs review or filing, say so and end the pass.
+   Set the labels that step 4 gives for the posted verdict, including the ones it
+   removes or preserves. Do not check CI or mergeability again. Then finish step
+   5 for that verdict if any item in "2. Should fix soon" has no mark, and end
+   the pass.
+2. **The PR has `loop-approved`, `loop-changes-requested`, or
+   `loop-needs-human-review`.** Read "2. Should fix soon" in that verdict. If the
+   section is "None" or every item has a mark, skip the PR. Otherwise an earlier
+   pass stopped before it finished filing: finish step 5 for that verdict without
+   changing any label on the PR, and end the pass.
+3. **The PR has none of those labels.** Someone removed the label to ask for
+   another review, so do a full new review.
+
+An item has a mark when it ends with `(tracked in #NNN)`, `(declined in #NNN)` or
+`(not filed: <reason>)`. In cases 1 and 2, do not review the code again or post
+another comment.
+
+If nothing needs review, labeling or filing, say so and end the pass.
 
 ## 2. Read the contract and code
 

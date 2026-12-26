@@ -63,6 +63,23 @@ function createdLabels(text) {
   );
 }
 
+// Reads the color and description of each label from its `gh label create` command.
+function labelCommands(text) {
+  const commands = text.replace(/\\\n\s*/g, "").matchAll(/^\s*gh label create\s+["']?([\w-]+)["']?\s(.*)$/gm);
+  return new Map(
+    [...commands].map(([, name, flags]) => [
+      name,
+      { color: flags.match(/--color "([^"]*)"/)?.[1], description: flags.match(/--description "([^"]*)"/)?.[1] },
+    ]),
+  );
+}
+
+// Reads the same values from the README, for example "- `loop-review` (#B60205): Ready for PR review".
+function labelListItems(text) {
+  const items = text.matchAll(/^\s*- `([\w-]+)` \(#(\w+)\): (.*)$/gm);
+  return new Map([...items].map(([, name, color, description]) => [name, { color, description }]));
+}
+
 function escapeRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -211,6 +228,20 @@ function checkSetupLabels(labels) {
     .map((label) => `SETUP.md has no \`gh label create\` line for "${label}"`);
 }
 
+// Finds a label whose color or description differs from gear-spec.
+function checkLabelValues(file, definitions) {
+  const expected = labelCommands(read("skills/gear-spec/SKILL.md"));
+  return [...expected].flatMap(([name, values]) => {
+    const actual = definitions.get(name);
+    if (!actual) {
+      return [`${file} does not define "${name}" with a color and description`];
+    }
+    return ["color", "description"]
+      .filter((key) => !values[key] || actual[key] !== values[key])
+      .map((key) => `${file} gives "${name}" the ${key} "${actual[key]}", but gear-spec has "${values[key]}"`);
+  });
+}
+
 const labels = createdLabels(read("skills/gear-spec/SKILL.md"));
 const shortNames = labels
   .filter((label) => label.startsWith(labelPrefix))
@@ -223,6 +254,8 @@ const labelProblems = [
     return describeFindings(file, text, [...findUnprefixedLabels(text, shortNames), ...findUnknownLabels(text, labels)]);
   }),
   ...checkSetupLabels(labels),
+  ...checkLabelValues("SETUP.md", labelCommands(read("SETUP.md"))),
+  ...checkLabelValues("README.md", labelListItems(readme)),
 ];
 
 assert(labelProblems.length === 0, `Label problems:\n${labelProblems.join("\n")}`);

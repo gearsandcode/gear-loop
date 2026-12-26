@@ -78,11 +78,12 @@ iteration from retrying a decision only a human can make.
 Using `gh`, list issues that meet every condition:
 
 ```bash
-gh issue list --state open --label loop-agent-ready --search "-label:loop-blocked" --json number,title,labels,state,assignees,updatedAt,url
+gh issue list --state open --label loop-agent-ready --search "-label:loop-blocked -label:loop-needs-human-review" --json number,title,labels,state,assignees,updatedAt,url
 ```
 
 Sort by priority (if prioritized), then oldest first. If the queue is empty,
-say so and end the pass. Do not invent work and do not pick a loop-blocked issue.
+say so and end the pass. Do not invent work, and do not pick an issue labeled
+`loop-blocked` or `loop-needs-human-review`.
 
 ## 3. Claim (the cooperative lock)
 
@@ -99,29 +100,33 @@ builder loop may run per repository at a time.
 Before building, verify the issue meets the spec skill's requirements:
 
 1. **Has AC-N IDs.** Every acceptance criterion has a stable `AC-N` prefix. If
-   any AC lacks one, stop and tell the user — do not guess numbers.
+   any AC lacks one, stop and comment on the issue. Do not guess numbers.
 
 2. **Has NG-N IDs.** Every non-goal has a stable `NG-N` prefix. Non-goals can
-   be grouped (e.g., "No W/A/D movement or dash") without individual IDs if
-   they form a single coherent scope boundary.
+   be grouped (e.g., "No changes to sign-in or sign-up") without individual IDs
+   if they form a single coherent scope boundary.
 
 3. **No AC depends on a non-goal.** Scan the AC text: if an acceptance criterion
-   requires behavior that a non-goal explicitly excludes (e.g., AC says "drinks"
-   and NG says "No food or beverages"), stop and report the conflict to the
-   user.
+   requires behavior that a non-goal explicitly excludes (e.g., AC says "send an
+   email" and NG says "No notifications"), stop and comment the conflict on the
+   issue.
 
 4. **Fits in one day.** Rough-size the issue: if it has more than ~5 ACs that
    touch different files, or spans architecture decisions (framework choices,
-   data model design, API contracts), it is too big. Tell the user it needs
-   splitting into smaller issues.
+   data model design, API contracts), it is too big. Comment on the issue
+   that it needs splitting into smaller issues.
 
 5. **The issue was researched, not guessed.** Check the "Relevant files" section.
-   If it lists files that clearly do not exist (e.g., `src/Player.ts` in a
-   fresh project), or references decisions the agent could not have known
-   (framework, library, architecture), report this to the user.
+   If it lists files that clearly do not exist (e.g., `src/settings.ts` in
+   a project with no `src` folder), or references decisions the agent could not
+   have known (framework, library, architecture), comment this on the issue.
 
-If any check fails, apply the `loop-needs-human-review` label, comment the specific
-failure with the AC/N IDs involved, unassign yourself, and end the pass.
+If any check fails, leave one comment on the issue that covers every failure, with
+the AC/NG IDs involved. Say in it that the issue returns to the queue when a
+person fixes it and removes `loop-needs-human-review`. Then add
+`loop-needs-human-review`, remove `loop-in-progress`, unassign yourself, and end
+the pass. Leave `loop-agent-ready` in place, because the pick query excludes
+`loop-needs-human-review`.
 
 If all checks pass, proceed to build. Implement only the acceptance criteria.
 Non-goals are binding. Compare every `AC-N` against every `NG-N` before editing.
@@ -173,7 +178,7 @@ End the pass.
 ## 8. Blocked
 
 Comment one specific question a human can answer asynchronously on the issue,
-apply the `loop-blocked` label, and unassign yourself. Leave `loop-agent-ready` in place:
+apply the `loop-blocked` label, remove `loop-in-progress`, and unassign yourself. Leave `loop-agent-ready` in place:
 the pick query explicitly excludes `loop-blocked`, so the issue safely reappears
 only after a human answers and removes that label.
 

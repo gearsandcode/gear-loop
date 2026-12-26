@@ -166,13 +166,10 @@ number to find the contract.
 Issue status is tracked by labels, not project columns:
 
 - **loop-spec-drafted**: issue filed, waiting user approval
-- **loop-agent-ready**: user approved; build agent may work it (remove when claimed)
+- **loop-agent-ready**: user approved; build agent may work it (removed when the pull request opens)
 - **loop-in-progress**: agent is building it
 - **loop-review**: PR opened, waiting review
 - **loop-blocked**: waiting on a human decision (remove after resolution)
-
-Report the exact issue number and URL (`#NNN`); the build skill uses the issue
-number to find the contract.
 
 ## Hard rule
 

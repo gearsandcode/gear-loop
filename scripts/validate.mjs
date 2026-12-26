@@ -151,12 +151,16 @@ for (const label of labels) {
 assert(labelProblems.length === 0, `Label problems:\n${labelProblems.join("\n")}`);
 
 const build = read("skills/gear-build/SKILL.md");
+const pickQuery = build.match(/^gh issue list --state open .*$/m)?.[0] ?? "";
 const review = read("skills/gear-review/SKILL.md");
 const trackingStep = review.match(/^## 5\. Track should-fix findings\n([\s\S]*?)(?=^## )/m)?.[1] ?? "";
 const findStep = review.match(/^## 1\. Find a PR needing review\n([\s\S]*?)(?=^## )/m)?.[1] ?? "";
 const repairStep = build.match(/^## 1\. Review feedback first\n([\s\S]*?)(?=^## )/m)?.[1] ?? "";
 const requiredContracts = [
-  [build.includes("--label loop-agent-ready") && build.includes("-label:loop-blocked"), "builder must pick loop-agent-ready issues and exclude loop-blocked ones"],
+  [
+    /--label loop-agent-ready\b/.test(pickQuery) && ["loop-blocked", "loop-needs-human-review"].every((label) => pickQuery.includes(`-label:${label}`)),
+    "builder must pick loop-agent-ready issues and exclude loop-blocked and loop-needs-human-review ones",
+  ],
   [build.includes("remove `loop-changes-requested`"), "builder escalation must leave the repair queue"],
   [build.includes("defaultBranchRef"), "builder must detect the default branch"],
   [build.includes("git status --porcelain"), "builder must protect dirty worktrees"],

@@ -68,7 +68,7 @@ function escapeRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function unprefixedPatterns(name) {
+function unprefixedPatterns(name, shortNames) {
   const word = escapeRegExp(name);
   if (name.includes("-")) {
     return [new RegExp(`(?<!\\w)(?<!${labelPrefix})${word}(?![\\w-])`, "gi")];
@@ -76,13 +76,24 @@ function unprefixedPatterns(name) {
 
   // Ordinary words such as "blocked" count only where they are written as a label.
   const end = "(?![\\w-])";
+  // Later in a list, "review them" or "blocked until" is prose, not a label.
+  const listEnd = `${end}(?!\\s+(?:an?|the|them|it|its|each|every|any|all|this|that|these|those|by|until)\\b)`;
+  const mark = "[\"'`*_]";
+  const label = `(?:${mark}*(?:${labelPrefix}[\\w-]+|${shortNames.map(escapeRegExp).join("|")})${mark}*|${mark}+[\\w-]+${mark}+)`;
+  const joiner = "(?:(?:but|and|or)\\s+)?not|and|or";
+  const separator = `(?:\\s*,\\s*(?:(?:${joiner})\\s+)?|\\s+(?:${joiner})\\s+)`;
+  const labelFlag = "--(?:add-|remove-)?label[=\\s]+";
   return [
     new RegExp(`\`~?${word}\``, "g"),
     new RegExp(`\\*\\*${word}:?\\*\\*`, "g"),
+    new RegExp(`(?<!\\w)__${word}:?__(?!\\w)`, "g"),
     new RegExp(`gh label create\\s+["']?${word}${end}`, "g"),
-    new RegExp(`--(?:add-|remove-)?label[=\\s]+["']?(?:[\\w-]+,)*~?${word}${end}`, "g"),
+    new RegExp(`${labelFlag}["']?(?:[\\w-]+,)*~?${word}${end}`, "g"),
+    new RegExp(`${labelFlag}(["'])(?:(?!\\1)[^\\n])*,\\s*~?${word}(?=\\s*(?:,|\\1))`, "g"),
+    new RegExp(`${labelFlag}(?:["']?~?[\\w-]+["']?,[ \\t]*)+["']?~?${word}${listEnd}`, "g"),
     new RegExp(`\\blabel:["']?${word}${end}`, "g"),
     new RegExp(`\\blabell?ed\\s+["'\`*]*${word}${end}`, "g"),
+    new RegExp(`\\blabell?ed\\s+(?:${label}${separator})+${mark}*${word}${listEnd}`, "g"),
   ];
 }
 
@@ -111,7 +122,7 @@ for (const file of labelFiles) {
   };
 
   for (const name of shortNames) {
-    for (const pattern of unprefixedPatterns(name)) {
+    for (const pattern of unprefixedPatterns(name, shortNames)) {
       for (const match of text.matchAll(pattern)) {
         // The name ends the match, so this is its line even when the match wraps.
         const index = match.index + match[0].toLowerCase().lastIndexOf(name);

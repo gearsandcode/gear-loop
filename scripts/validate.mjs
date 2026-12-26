@@ -77,11 +77,12 @@ function unprefixedPatterns(name, shortNames) {
   // Ordinary words such as "blocked" count only where they are written as a label.
   const end = "(?![\\w-])";
   // Later in a list, "review them" or "blocked until" is prose, not a label.
-  const listEnd = `${end}(?!\\s+(?:an?|the|them|it|its|each|every|any|all|this|that|these|those|by|until)\\b)`;
+  const listEnd = `${end}(?!\\s+(?:an?|one|the|them|it|its|each|every|any|all|this|that|these|those|by|until)\\b)`;
   const mark = "[\"'`*_]";
   const label = `(?:${mark}*(?:${labelPrefix}[\\w-]+|${shortNames.map(escapeRegExp).join("|")})${mark}*|${mark}+[\\w-]+${mark}+)`;
   const joiner = "(?:(?:but|and|or)\\s+)?not|and|or";
   const separator = `(?:\\s*,\\s*(?:(?:${joiner})\\s+)?|\\s+(?:${joiner})\\s+)`;
+  const flagValue = "(?:~?[\\w-]+|\\$\\{?\\w+\\}?|<[^<>\\n]+>)";
   const labelFlag = "--(?:add-|remove-)?label[=\\s]+";
   return [
     new RegExp(`\`~?${word}\``, "g"),
@@ -90,10 +91,10 @@ function unprefixedPatterns(name, shortNames) {
     new RegExp(`gh label create\\s+["']?${word}${end}`, "g"),
     new RegExp(`${labelFlag}["']?(?:[\\w-]+,)*~?${word}${end}`, "g"),
     new RegExp(`${labelFlag}(["'])(?:(?!\\1)[^\\n])*,\\s*~?${word}(?=\\s*(?:,|\\1))`, "g"),
-    new RegExp(`${labelFlag}(?:["']?~?[\\w-]+["']?,[ \\t]*)+["']?~?${word}${listEnd}`, "g"),
+    new RegExp(`${labelFlag}(?:["']?${flagValue}["']?,[ \\t]*)+["']?~?${word}${listEnd}`, "g"),
     new RegExp(`\\blabel:["']?${word}${end}`, "g"),
-    new RegExp(`\\blabell?ed\\s+["'\`*]*${word}${end}`, "g"),
-    new RegExp(`\\blabell?ed\\s+(?:${label}${separator})+${mark}*${word}${listEnd}`, "g"),
+    new RegExp(`\\b[Ll]abell?ed\\s+["'\`*]*${word}${end}`, "g"),
+    new RegExp(`\\b[Ll]abell?ed\\s+(?:${label}${separator})+${mark}*${word}${listEnd}`, "g"),
   ];
 }
 

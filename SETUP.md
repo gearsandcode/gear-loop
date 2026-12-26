@@ -1,6 +1,7 @@
 # Gear-loop Setup Guide: GitHub Projects
 
 This guide covers setting up GitHub Projects and labels to work with gear-loop.
+It does not install the skills: see [Install](README.md#install) in the README for that.
 
 ## Prerequisites
 

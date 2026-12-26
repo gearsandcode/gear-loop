@@ -74,6 +74,10 @@ Run this in your project's folder, then choose your agent when it asks:
 npx skills add gearsandcode/gear-loop
 ```
 
+[`skills`](https://github.com/vercel-labs/skills) is an npm package that downloads
+gear-loop from this GitHub repository, because gear-loop has no npm package of its own.
+Installing and updating both take the latest version from the `main` branch.
+
 To skip the questions, name the agent and add `-y`:
 
 | | Claude Code | opencode |
@@ -95,9 +99,11 @@ them for every project:
 npx skills update gear-spec gear-build gear-review
 ```
 
-[`skills`](https://github.com/vercel-labs/skills) is a third-party tool. It sends
-anonymous usage data by default. To turn that off, set `DISABLE_TELEMETRY=1` when you
-run it:
+Updating a project install changes the installed files, so get the changes onto the
+default branch before the next `/gear-build` pass, as after the first install.
+
+`skills` is a third-party tool. It sends anonymous usage data by default. To turn that
+off, set `DISABLE_TELEMETRY=1` when you run it:
 
 ```bash
 DISABLE_TELEMETRY=1 npx skills add gearsandcode/gear-loop

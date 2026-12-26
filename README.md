@@ -88,8 +88,9 @@ Set up gear-loop from https://github.com/gearsandcode/gear-loop.
    - A project board. The default Status values (Todo, In Progress, Done) are
      enough, because labels track the lifecycle.
    - Issues in that board. The skills will create issues and add them to the board.
-   - Labels `loop-agent-ready`, `loop-blocked` on the repo, and
-     `loop-approved`, `loop-changes-requested`, `loop-needs-human-review` on the repo.
+   - Eight labels on the repo: `loop-spec-drafted`, `loop-agent-ready`,
+     `loop-in-progress`, `loop-review`, `loop-blocked`, `loop-approved`,
+     `loop-changes-requested`, `loop-needs-human-review`.
    Do not fail if a label already exists.
 
 3. Check `gh auth status` and `gh repo view` both work. Detect the repository's
@@ -124,8 +125,9 @@ Set up gear-loop from https://github.com/gearsandcode/gear-loop.
    - A project board. The default Status values (Todo, In Progress, Done) are
      enough, because labels track the lifecycle.
    - Issues in that board. The skills will create issues and add them to the board.
-   - Labels `loop-agent-ready`, `loop-blocked` on the repo, and
-     `loop-approved`, `loop-changes-requested`, `loop-needs-human-review` on the repo.
+   - Eight labels on the repo: `loop-spec-drafted`, `loop-agent-ready`,
+     `loop-in-progress`, `loop-review`, `loop-blocked`, `loop-approved`,
+     `loop-changes-requested`, `loop-needs-human-review`.
    Do not fail if a label already exists.
 
 3. Check `claude --version` is 2.1.71 or newer.

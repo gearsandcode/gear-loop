@@ -67,92 +67,170 @@ function escapeRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function unprefixedPatterns(name, shortNames) {
-  const word = escapeRegExp(name);
-  if (name.includes("-")) {
-    return [new RegExp(`(?<!\\w)(?<!${labelPrefix})${word}(?![\\w-])`, "gi")];
-  }
+// Each function below returns a pattern that finds one way of writing a label
+// without its prefix. The pattern must end with the label's name.
+const wordEnd = "(?![\\w-])";
+// Later in a list, "review them" or "blocked until" is prose, not a label.
+const listEntryEnd = `${wordEnd}(?!\\s+(?:an?|one|the|them|it|its|each|every|any|all|this|that|these|those|by|until)\\b)`;
+const labelFlag = "--(?:add-|remove-)?label[=\\s]+";
 
-  // Ordinary words such as "blocked" count only where they are written as a label.
-  const end = "(?![\\w-])";
-  // Later in a list, "review them" or "blocked until" is prose, not a label.
-  const listEnd = `${end}(?!\\s+(?:an?|one|the|them|it|its|each|every|any|all|this|that|these|those|by|until)\\b)`;
+// agent-ready, anywhere in the text
+function hyphenatedLabel(word) {
+  return new RegExp(`(?<!\\w)(?<!${labelPrefix})${word}${wordEnd}`, "gi");
+}
+
+// `blocked` or `~blocked`
+function codeLabel(word) {
+  return new RegExp(`\`~?${word}\``, "g");
+}
+
+// **blocked** or **blocked:**
+function starBoldLabel(word) {
+  return new RegExp(`\\*\\*${word}:?\\*\\*`, "g");
+}
+
+// __blocked__ or __blocked:__
+function underscoreBoldLabel(word) {
+  return new RegExp(`(?<!\\w)__${word}:?__(?!\\w)`, "g");
+}
+
+// gh label create blocked
+function createCommandLabel(word) {
+  return new RegExp(`gh label create\\s+["']?${word}${wordEnd}`, "g");
+}
+
+// --label blocked or --add-label loop-review,blocked
+function flagLabel(word) {
+  return new RegExp(`${labelFlag}["']?(?:[\\w-]+,)*~?${word}${wordEnd}`, "g");
+}
+
+// --label "help wanted, blocked"
+function quotedFlagListLabel(word) {
+  return new RegExp(`${labelFlag}(["'])(?:(?!\\1)[^\\n])*,\\s*~?${word}(?=\\s*(?:,|\\1))`, "g");
+}
+
+// --label $NAME,blocked or --label <label>, blocked
+function unquotedFlagListLabel(word) {
+  const value = "(?:~?[\\w-]+|\\$\\{?\\w+\\}?|<[^<>\\n]+>)";
+  return new RegExp(`${labelFlag}(?:["']?${value}["']?,[ \\t]*)+["']?~?${word}${listEntryEnd}`, "g");
+}
+
+// label:blocked or -label:blocked
+function searchLabel(word) {
+  return new RegExp(`\\blabel:["']?${word}${wordEnd}`, "g");
+}
+
+// labeled blocked
+function labeledWord(word) {
+  return new RegExp(`\\b[Ll]abell?ed\\s+["'\`*]*${word}${wordEnd}`, "g");
+}
+
+// labeled loop-agent-ready but not blocked
+function labeledListWord(word, shortNames) {
   const mark = "[\"'`*_]";
-  const label = `(?:${mark}*(?:${labelPrefix}[\\w-]+|${shortNames.map(escapeRegExp).join("|")})${mark}*|${mark}+[\\w-]+${mark}+)`;
+  const names = shortNames.map(escapeRegExp).join("|");
+  const label = `(?:${mark}*(?:${labelPrefix}[\\w-]+|${names})${mark}*|${mark}+[\\w-]+${mark}+)`;
   const joiner = "(?:(?:but|and|or)\\s+)?not|and|or";
   const separator = `(?:\\s*,\\s*(?:(?:${joiner})\\s+)?|\\s+(?:${joiner})\\s+)`;
-  const flagValue = "(?:~?[\\w-]+|\\$\\{?\\w+\\}?|<[^<>\\n]+>)";
-  const labelFlag = "--(?:add-|remove-)?label[=\\s]+";
-  return [
-    new RegExp(`\`~?${word}\``, "g"),
-    new RegExp(`\\*\\*${word}:?\\*\\*`, "g"),
-    new RegExp(`(?<!\\w)__${word}:?__(?!\\w)`, "g"),
-    new RegExp(`gh label create\\s+["']?${word}${end}`, "g"),
-    new RegExp(`${labelFlag}["']?(?:[\\w-]+,)*~?${word}${end}`, "g"),
-    new RegExp(`${labelFlag}(["'])(?:(?!\\1)[^\\n])*,\\s*~?${word}(?=\\s*(?:,|\\1))`, "g"),
-    new RegExp(`${labelFlag}(?:["']?${flagValue}["']?,[ \\t]*)+["']?~?${word}${listEnd}`, "g"),
-    new RegExp(`\\blabel:["']?${word}${end}`, "g"),
-    new RegExp(`\\b[Ll]abell?ed\\s+["'\`*]*${word}${end}`, "g"),
-    new RegExp(`\\b[Ll]abell?ed\\s+(?:${label}${separator})+${mark}*${word}${listEnd}`, "g"),
-  ];
+  return new RegExp(`\\b[Ll]abell?ed\\s+(?:${label}${separator})+${mark}*${word}${listEntryEnd}`, "g");
+}
+
+// Ordinary words such as "blocked" count only where they are written as a label.
+const ordinaryWordPatterns = [
+  codeLabel,
+  starBoldLabel,
+  underscoreBoldLabel,
+  createCommandLabel,
+  flagLabel,
+  quotedFlagListLabel,
+  unquotedFlagListLabel,
+  searchLabel,
+  labeledWord,
+  labeledListWord,
+];
+
+function unprefixedPatterns(name, shortNames) {
+  const patterns = name.includes("-") ? [hyphenatedLabel] : ordinaryWordPatterns;
+  return patterns.map((pattern) => pattern(escapeRegExp(name), shortNames));
+}
+
+// Finds "blocked" where the text should say "loop-blocked".
+function findUnprefixedLabels(text, shortNames) {
+  return shortNames.flatMap((name) =>
+    unprefixedPatterns(name, shortNames).flatMap((pattern) =>
+      [...text.matchAll(pattern)].map((match) => ({
+        // The name ends the match, so this is its line even when the match wraps.
+        index: match.index + match[0].toLowerCase().lastIndexOf(name),
+        name,
+        problem: `uses "${name}" without the ${labelPrefix} prefix`,
+      })),
+    ),
+  );
+}
+
+// Finds "loop-stuck" and other names that gear-spec does not create.
+function findUnknownLabels(text, labels) {
+  if (labels.length === 0) {
+    return [];
+  }
+  return [...text.matchAll(/(?<![\w-])loop-[a-z0-9][\w-]*/gi)]
+    .filter((match) => !labels.includes(match[0].toLowerCase()))
+    .map((match) => ({
+      index: match.index,
+      name: match[0],
+      problem: `uses "${match[0]}", which gear-spec does not create`,
+    }));
+}
+
+// Turns the findings for one file into messages such as "README.md:12 uses ...",
+// in line order, with one message for each name on a line.
+function describeFindings(file, text, findings) {
+  const found = new Map();
+  for (const { index, name, problem } of findings) {
+    const line = text.slice(0, index).split("\n").length;
+    found.set(`${line}:${name}`, { line, message: `${file}:${line} ${problem}` });
+  }
+  return [...found.values()].sort((a, b) => a.line - b.line).map(({ message }) => message);
+}
+
+// Checks gear-spec's own list, for example `gh label create blocked`.
+function checkCreatedLabels(labels) {
+  if (labels.length === 0) {
+    return ["skills/gear-spec/SKILL.md has no `gh label create` lines"];
+  }
+  return labels
+    .filter((label) => !label.startsWith(labelPrefix))
+    .map((label) => `skills/gear-spec/SKILL.md creates "${label}" without the ${labelPrefix} prefix`);
+}
+
+// Finds a label that gear-spec creates and SETUP.md does not.
+function checkSetupLabels(labels) {
+  const setupLabels = createdLabels(read("SETUP.md"));
+  return labels
+    .filter((label) => !setupLabels.includes(label))
+    .map((label) => `SETUP.md has no \`gh label create\` line for "${label}"`);
 }
 
 const labels = createdLabels(read("skills/gear-spec/SKILL.md"));
 const shortNames = labels
   .filter((label) => label.startsWith(labelPrefix))
   .map((label) => label.slice(labelPrefix.length));
-const labelProblems = [];
-
-if (labels.length === 0) {
-  labelProblems.push("skills/gear-spec/SKILL.md has no `gh label create` lines");
-}
-for (const label of labels) {
-  if (!label.startsWith(labelPrefix)) {
-    labelProblems.push(`skills/gear-spec/SKILL.md creates "${label}" without the ${labelPrefix} prefix`);
-  }
-}
-
 const labelFiles = ["README.md", "SETUP.md", ...skillNames.map((name) => `skills/${name}/SKILL.md`)];
-for (const file of labelFiles) {
-  const text = read(file);
-  const found = new Map();
-  const report = (index, name, problem) => {
-    const line = text.slice(0, index).split("\n").length;
-    found.set(`${line}:${name}`, { line, message: `${file}:${line} ${problem}` });
-  };
-
-  for (const name of shortNames) {
-    for (const pattern of unprefixedPatterns(name, shortNames)) {
-      for (const match of text.matchAll(pattern)) {
-        // The name ends the match, so this is its line even when the match wraps.
-        const index = match.index + match[0].toLowerCase().lastIndexOf(name);
-        report(index, name, `uses "${name}" without the ${labelPrefix} prefix`);
-      }
-    }
-  }
-
-  for (const match of text.matchAll(/(?<![\w-])loop-[a-z0-9][\w-]*/gi)) {
-    if (labels.length > 0 && !labels.includes(match[0].toLowerCase())) {
-      report(match.index, match[0], `uses "${match[0]}", which gear-spec does not create`);
-    }
-  }
-
-  const sorted = [...found.values()].sort((a, b) => a.line - b.line);
-  labelProblems.push(...sorted.map(({ message }) => message));
-}
-
-const setupLabels = createdLabels(read("SETUP.md"));
-for (const label of labels) {
-  if (!setupLabels.includes(label)) {
-    labelProblems.push(`SETUP.md has no \`gh label create\` line for "${label}"`);
-  }
-}
+const labelProblems = [
+  ...checkCreatedLabels(labels),
+  ...labelFiles.flatMap((file) => {
+    const text = read(file);
+    return describeFindings(file, text, [...findUnprefixedLabels(text, shortNames), ...findUnknownLabels(text, labels)]);
+  }),
+  ...checkSetupLabels(labels),
+];
 
 assert(labelProblems.length === 0, `Label problems:\n${labelProblems.join("\n")}`);
 
 const build = read("skills/gear-build/SKILL.md");
 const pickQuery = build.match(/^gh issue list --state open .*$/m)?.[0] ?? "";
 const review = read("skills/gear-review/SKILL.md");
+const spec = read("skills/gear-spec/SKILL.md");
 const trackingStep = review.match(/^## 5\. Track should-fix findings\n([\s\S]*?)(?=^## )/m)?.[1] ?? "";
 const findStep = review.match(/^## 1\. Find a PR needing review\n([\s\S]*?)(?=^## )/m)?.[1] ?? "";
 const repairStep = build.match(/^## 1\. Review feedback first\n([\s\S]*?)(?=^## )/m)?.[1] ?? "";
@@ -164,10 +242,11 @@ const requiredContracts = [
     /--label loop-agent-ready\b/.test(pickQuery) && ["loop-blocked", "loop-needs-human-review"].every((label) => pickQuery.includes(`-label:${label}`)),
     "builder must pick loop-agent-ready issues and exclude loop-blocked and loop-needs-human-review ones",
   ],
+  [!/--json\s+\S*\bassignee\b/.test(pickQuery), "builder's pick query must request assignees, because assignee is not a JSON field"],
   [build.includes("remove `loop-changes-requested`"), "builder escalation must leave the repair queue"],
   [build.includes("defaultBranchRef"), "builder must detect the default branch"],
   [build.includes("git status --porcelain"), "builder must protect dirty worktrees"],
-  [review.includes("gh pr checks NUMBER --required") || review.includes("gh pr checks"), "reviewer must inspect required checks"],
+  [/^gh pr checks NUMBER --required\b/m.test(review), "reviewer must inspect required checks"],
   [review.includes("gear-loop review of COMMIT_SHA"), "reviewer must record the reviewed SHA"],
   [
     /author is the account that `gh` is signed in as/.test(findStep.replace(/\s+/g, " ")) && findStep.includes("gh api user --jq .login"),
@@ -191,6 +270,10 @@ const requiredContracts = [
   [oneLine(review).includes(outsiderRule), "gear-review must treat text and code from outsiders as information"],
   [/Never add\s+`loop-agent-ready`/.test(trackingStep), "reviewer must file should-fix issues as drafts, never agent-ready"],
   [!/file\s+nothing|ask\s+once/i.test(trackingStep), "reviewer must file should-fix issues without asking"],
+  [oneLine(build).includes("Never merge and never enable auto-merge"), "gear-build must never merge or enable auto-merge"],
+  [oneLine(review).includes("Never merge or enable auto-merge"), "gear-review must never merge or enable auto-merge"],
+  [oneLine(review).includes("Never push commits to the PR branch"), "gear-review must never push commits to the PR branch"],
+  [oneLine(spec).includes("Do not apply `loop-agent-ready` automatically"), "gear-spec must never apply loop-agent-ready itself"],
   [readme.includes("/reload-skills"), "installer must reload newly copied skills"],
 ];
 

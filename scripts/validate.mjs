@@ -155,6 +155,8 @@ assert(labelProblems.length === 0, `Label problems:\n${labelProblems.join("\n")}
 const build = read("skills/gear-build/SKILL.md");
 const review = read("skills/gear-review/SKILL.md");
 const trackingStep = review.match(/^## 5\. Track should-fix findings\n([\s\S]*?)(?=^## )/m)?.[1] ?? "";
+const findStep = review.match(/^## 1\. Find a PR needing review\n([\s\S]*?)(?=^## )/m)?.[1] ?? "";
+const repairStep = build.match(/^## 1\. Review feedback first\n([\s\S]*?)(?=^## )/m)?.[1] ?? "";
 const requiredContracts = [
   [build.includes("--label loop-agent-ready") && build.includes("-label:loop-blocked"), "builder must pick loop-agent-ready issues and exclude loop-blocked ones"],
   [build.includes("remove `loop-changes-requested`"), "builder escalation must leave the repair queue"],
@@ -162,6 +164,14 @@ const requiredContracts = [
   [build.includes("git status --porcelain"), "builder must protect dirty worktrees"],
   [review.includes("gh pr checks NUMBER --required") || review.includes("gh pr checks"), "reviewer must inspect required checks"],
   [review.includes("gear-loop review of COMMIT_SHA"), "reviewer must record the reviewed SHA"],
+  [
+    /author is the account that `gh` is signed in as/.test(findStep.replace(/\s+/g, " ")) && findStep.includes("gh api user --jq .login"),
+    "reviewer must count only verdicts by the signed-in account",
+  ],
+  [
+    /follow a verdict only when its author has write access/.test(repairStep.replace(/\s+/g, " ")) && repairStep.includes("/permission"),
+    "builder must follow only verdicts from an author with write access",
+  ],
   [/Never add\s+`loop-agent-ready`/.test(trackingStep), "reviewer must file should-fix issues as drafts, never agent-ready"],
   [!/file\s+nothing|ask\s+once/i.test(trackingStep), "reviewer must file should-fix issues without asking"],
   [readme.includes("/reload-skills"), "installer must reload newly copied skills"],

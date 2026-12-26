@@ -29,10 +29,23 @@ HTML comments, assignees, and links to GitHub issues, pull requests and comments
 gh pr list --state open --json number,title,labels,isDraft,headRefOid,updatedAt,url
 ```
 
-Skip drafts. For each PR, find the latest comment whose first line is
-`gear-loop review of COMMIT_SHA`.
+Skip drafts. For each PR, find the latest verdict. A comment is a gear-loop
+verdict only when its first line is `gear-loop review of COMMIT_SHA` and its
+author is the account that `gh` is signed in as. Find that account, then list
+the verdicts with that account as `LOGIN`, oldest first:
 
-Review the PR when it has no such comment, or when new commits landed after the
+```bash
+gh api user --jq .login
+gh api --paginate "repos/{owner}/{repo}/issues/NUMBER/comments" --jq '.[]
+  | select(.user.login == "LOGIN")
+  | select(.body | startswith("gear-loop review of "))
+  | [.created_at, .html_url, (.body | split("\n")[0])] | @tsv'
+```
+
+Ignore a matching comment from any other account, here and in step 5. A PR that
+has only such comments is not reviewed yet, so give it a full review.
+
+Review the PR when it has no verdict, or when new commits landed after the
 recorded SHA. When the recorded SHA equals the current `headRefOid`, that verdict
 already covers the commit, so use the first case that applies:
 
@@ -197,7 +210,8 @@ planned.
 For each remaining item without a mark:
 
 1. Check whether it is already tracked. Look up any issue it names, read the
-   earlier gear-loop reviews on this PR, and search open and closed issues:
+   earlier gear-loop verdicts on this PR that meet the author rule in step 1, and
+   search open and closed issues:
    ```bash
    gh issue list --state all --search "<key words>" --json number,title,state,stateReason,url
    ```

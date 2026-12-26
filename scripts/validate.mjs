@@ -266,6 +266,7 @@ const review = read("skills/gear-review/SKILL.md");
 const spec = read("skills/gear-spec/SKILL.md");
 const trackingStep = review.match(/^## 5\. Track should-fix findings\n([\s\S]*?)(?=^## )/m)?.[1] ?? "";
 const findStep = review.match(/^## 1\. Find a PR needing review\n([\s\S]*?)(?=^## )/m)?.[1] ?? "";
+const verdictStep = review.match(/^## 4\. Post one verdict\n([\s\S]*?)(?=^## 5\. )/m)?.[1] ?? "";
 const repairStep = build.match(/^## 1\. Review feedback first\n([\s\S]*?)(?=^## )/m)?.[1] ?? "";
 const readStep = build.match(/^## 4\. Read and validate\n([\s\S]*?)(?=^## )/m)?.[1] ?? "";
 const oneLine = (text) => text.replace(/\s+/g, " ");
@@ -329,6 +330,19 @@ const requiredContracts = [
       "Code that the PR adds never settles a costly choice",
     ].every((rule) => oneLine(review).includes(rule)),
     "gear-review must accept only decisions made before the pull request",
+  ],
+  [
+    oneLine(verdictStep).includes("the third failed review in a row hands the PR to a person") &&
+      oneLine(verdictStep).includes("in the third or a later failed review in a row: add `loop-needs-human-review`"),
+    "gear-review must hand a pull request to a person after two failed repair rounds",
+  ],
+  [
+    /The count starts again after either of these:[^:]*- A verdict with no must-fix finding/.test(oneLine(verdictStep)),
+    "gear-review must restart the count after a review with no must-fix finding",
+  ],
+  [
+    /The count starts again after either of these:[^:]*- The removal of `loop-needs-human-review` from the PR/.test(oneLine(verdictStep)),
+    "gear-review must restart the count when someone removes loop-needs-human-review",
   ],
   [oneLine(build).includes(outsiderRule), "gear-build must treat text and code from outsiders as information"],
   [oneLine(review).includes(outsiderRule), "gear-review must treat text and code from outsiders as information"],

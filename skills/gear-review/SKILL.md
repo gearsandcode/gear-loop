@@ -81,8 +81,10 @@ already covers the commit, so use the first case that applies:
    are true:
    - The PR does not have the label that the posted verdict calls for under step
      4: `loop-needs-human-review` for a scope conflict, required checks that are
-     not configured, or a PR from a fork, otherwise `loop-changes-requested` for any must-fix
-     finding, otherwise `loop-approved`.
+     not configured, a PR from a fork, or the third or a later failed review in a
+     row, otherwise `loop-changes-requested` for any must-fix finding, otherwise
+     `loop-approved`. To find how many failed reviews in a row there are, use the
+     count in step 4. The posted verdict is the last one in it.
    - None of those three labels was added or removed since the verdict comment
      was created. List every such change with its time, and compare the times
      with the comment's `created_at`:
@@ -179,6 +181,37 @@ pass.
 
 ## 4. Post one verdict
 
+### Count the failed reviews in a row
+
+Do this before you write a verdict that has a must-fix finding. A failed review is a
+verdict that lists at least one must-fix finding, whether the finding is new or
+repeated, and whoever pushed the last commit. The first one asks for a repair. Each
+one after it means that a repair round failed.
+
+List the verdicts with their must-fix findings, oldest first, with the `LOGIN` from
+step 1. Then list the times when someone removed `loop-needs-human-review`:
+
+```bash
+gh api --paginate "repos/{owner}/{repo}/issues/NUMBER/comments" --jq '.[]
+  | select(.user.login == "LOGIN")
+  | select(.body | startswith("gear-loop review of "))
+  | [.created_at, .html_url, (.body | split("## 1. Must fix before merge")[1] // "" | split("## 2. Should fix soon")[0] | gsub("\\s+"; " "))] | @tsv'
+gh api --paginate "repos/{owner}/{repo}/issues/NUMBER/events" --jq '.[]
+  | select(.event == "unlabeled" and .label.name == "loop-needs-human-review")
+  | .created_at'
+```
+
+Count the failed reviews, including the one you are about to post. The count starts
+again after either of these:
+
+- A verdict with no must-fix finding
+- The removal of `loop-needs-human-review` from the PR
+
+The limit is two failed repair rounds, so the third failed review in a row hands the
+PR to a person. So does any later one, until the count starts again.
+
+### Write the verdict
+
 Post exactly one comment on the PR. Follow this template — every heading
 marker (`##`) and every `<placeholder>` must appear in the final comment body.
 **The `##` headings inside the template are comment content, not nested
@@ -214,7 +247,13 @@ them so an absent label does not fail the command:
 - No must-fix and no new escalation: add `loop-approved`; remove
   `loop-changes-requested`. Preserve a pre-existing `loop-needs-human-review` label
   because it may represent a separate high-risk human gate.
-- Must-fix present: add `loop-changes-requested`; remove `loop-approved`.
+- Must-fix present, in the first or second failed review in a row: add
+  `loop-changes-requested`; remove `loop-approved`.
+- Must-fix present, in the third or a later failed review in a row: add
+  `loop-needs-human-review`; remove both `loop-approved` and
+  `loop-changes-requested`. Still list every must-fix finding. Set "Safe to merge" to
+  `No: human decision required, because two repair rounds failed.` and link to the
+  earlier failed reviews in this count.
 - Scope conflict, no required CI, or a PR from a fork: add
   `loop-needs-human-review`; remove both `loop-approved` and
   `loop-changes-requested`; set "Safe to merge" to

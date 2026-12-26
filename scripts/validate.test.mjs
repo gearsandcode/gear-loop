@@ -160,3 +160,16 @@ test("README.md must define every label", () => {
 test("SETUP.md must create every label", () => {
   assertFails({ "SETUP.md": replace(/^gh label create loop-review .*\n/gm) }, 'SETUP.md has no `gh label create` line for "loop-review"');
 });
+
+// The title check needs a pull request, so only GitHub runs it.
+test("the pre-commit hook runs every script command of the Validate job", () => {
+  const workflow = readFileSync(join(root, ".github/workflows/validate.yml"), "utf8");
+  const commands = [...workflow.matchAll(/\bnode .*scripts\/.*$/gm)]
+    .map(([command]) => command.trim())
+    .filter((command) => command !== "node scripts/check-title.mjs");
+  assert.notEqual(commands.length, 0, "found no script commands in the workflow");
+
+  const hook = readFileSync(join(root, ".githooks/pre-commit"), "utf8").split("\n");
+  const missing = commands.filter((command) => !hook.includes(`run ${command}`));
+  assert.deepEqual(missing, [], `.githooks/pre-commit does not run: ${missing.join(", ")}`);
+});

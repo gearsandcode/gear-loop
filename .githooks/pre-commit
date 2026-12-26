@@ -1,0 +1,16 @@
+#!/bin/sh
+# Optional. CONTRIBUTING.md says how to turn this hook on and off.
+# Runs the same commands as the Validate check, except the pull request title check.
+
+run() {
+  echo "pre-commit: $*"
+  if ! output=$("$@" 2>&1); then
+    printf '%s\n' "$output" >&2
+    echo "pre-commit: failed, so nothing was committed: $*" >&2
+    exit 1
+  fi
+}
+
+run node scripts/validate.mjs
+run node --test scripts/validate.test.mjs
+run node --test scripts/check-title.test.mjs

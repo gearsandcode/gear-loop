@@ -47,7 +47,7 @@ iteration from retrying a decision only a human can make.
 Using `gh`, list issues that meet every condition:
 
 ```bash
-gh issue list --state open --label loop-agent-ready --label ~loop-blocked --json number,title,labels,state,assignee,updatedAt,url
+gh issue list --state open --label loop-agent-ready --search "-label:loop-blocked" --json number,title,labels,state,assignees,updatedAt,url
 ```
 
 Sort by priority (if prioritized), then oldest first. If the queue is empty,
@@ -55,7 +55,7 @@ say so and end the pass. Do not invent work and do not pick a loop-blocked issue
 
 ## 3. Claim (the cooperative lock)
 
-Assign yourself to the issue (`gh issue edit --assignee <user>`) and add the
+Assign yourself to the issue (`gh issue edit <number> --add-assignee <user>`) and add the
 `loop-in-progress` label. Claim before reading deeply or writing code. Re-fetch the
 issue immediately after the update; if it is unassignable, assigned to
 somebody else, or no longer `loop-agent-ready`, do not work it and return to step 2.

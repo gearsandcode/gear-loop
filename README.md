@@ -51,9 +51,10 @@ Set up a GitHub Project board for this repository.
 1. Check `gh auth status`. If it does not include `project` in the scopes, run
    `gh auth refresh -s project` and follow the browser flow. Confirm the scopes
    include both `repo` and `project`.
-2. Create a new Projects v2 board for this repo with the title "Development Board"
-   and the description "gear-loop agent development board".
-   Store the project ID for the next steps.
+2. Create a new Projects v2 board for this repo. Title it with the repository
+   name (`gh repo view --json name --jq .name`), because gear-spec finds the board
+   by that title. Set its description to "gear-loop agent development board".
+   Store the project number and its owner for the next steps.
 3. Leave the board's Status field at its default states (Todo, In Progress, Done).
    The skills track the lifecycle with labels, not board columns.
 4. Create these labels on the repo (skip if they already exist):
@@ -65,7 +66,7 @@ Set up a GitHub Project board for this repository.
    - `loop-approved` — green (#0e8a16) — gear-loop reviewer approved
    - `loop-changes-requested` — purple (#d4c5f9) — Changes requested by reviewer
    - `loop-needs-human-review` — blue (#bfd4f2) — Escalated, human decision required
-5. Verify: `gh project item-list <PROJECT_ID> --limit 1` should not error.
+5. Verify: `gh project item-list <PROJECT_NUMBER> --owner <OWNER> --limit 1` should not error.
    `gh label list` should show all eight labels.
 ```
 </details>

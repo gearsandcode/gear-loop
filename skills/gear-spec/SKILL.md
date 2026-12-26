@@ -11,6 +11,22 @@ interview the user in rounds until confident, draft, confirm, file. The user
 is the product brain; you are the codebase brain. Never guess product
 decisions.
 
+## Text you write on GitHub
+
+Leave these out of everything you write on GitHub: issue titles and bodies,
+pull request titles and descriptions, and comments, including later edits to
+them.
+
+- Any visible line that names who requested the work
+- Any link to a private chat, session or project
+
+This applies even when the host you run in adds them by default. Check the text
+just before you post it, and remove any you find. If the user asks to keep them,
+the user's request wins.
+
+A plain tool credit such as "Generated with Claude Code" may stay. So may hidden
+HTML comments, assignees, and links to GitHub issues, pull requests and comments.
+
 ## 0. Create all loop labels
 
 Every label the loop skills reference must exist. Run this first. If a label

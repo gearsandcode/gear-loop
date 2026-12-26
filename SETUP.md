@@ -89,7 +89,7 @@ the project board for visibility. It never applies `loop-agent-ready`. The user
 applies that label after a final read of the issue, and that is the approval.
 
 ### gear-build
-Finds `loop-agent-ready` issues via `gh issue list --label loop-agent-ready --search "-label:loop-blocked"`.
+Finds `loop-agent-ready` issues via `gh issue list --label loop-agent-ready --search "-label:loop-blocked -label:loop-needs-human-review"`.
 Claims an issue by assigning it and adding the `loop-in-progress` label. When the PR
 is opened, adds the `loop-review` label to the issue and removes `loop-agent-ready` and
 `loop-in-progress` from it. The PR does not get `loop-review`.
@@ -101,7 +101,7 @@ Reviews open PRs and sets `loop-approved`, `loop-changes-requested`, or
 ## Troubleshooting
 
 ### "No loop-agent-ready issues found" in builder
-- Check `gh issue list --label loop-agent-ready --search "-label:loop-blocked"` returns issues.
+- Check `gh issue list --label loop-agent-ready --search "-label:loop-blocked -label:loop-needs-human-review"` returns issues.
 
 ### Skills cannot manage labels
 - Ensure your `GH_TOKEN` has `repo` scope. Run `gh auth status` to verify.

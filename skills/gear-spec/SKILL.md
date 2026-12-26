@@ -27,6 +27,14 @@ the user's request wins.
 A plain tool credit such as "Generated with Claude Code" may stay. So may hidden
 HTML comments, assignees, and links to GitHub issues, pull requests and comments.
 
+## Costly choices
+
+A costly choice is one that is hard to undo later: a new third-party package or
+service that the project will depend on, a framework, a data model or storage, or a
+public interface. Updating a package that the project already uses is not one. Neither
+is a choice that an existing decision record (ADR) or the existing code already
+settles. Only the user makes a costly choice.
+
 ## 0. Create all loop labels
 
 Every label the loop skills reference must exist. Run this first. If a label
@@ -78,6 +86,17 @@ fix might need two questions; a big feature legitimately needs 10-20+. Never
 stop early because it feels like a lot of questions. Once the test passes,
 stop -- no filler questions.
 
+### When the idea needs a costly choice
+
+Help the user decide before you draft:
+
+1. Look for a decision record (ADR) or existing code that already settles it.
+2. Compare two to four options, from their current official documentation, against the
+   repository's constraints.
+3. When it is practical, try your favorite in a temporary copy of the repository.
+4. Recommend one option, with the reasons. Say what you did not test.
+5. Let the user make the choice. Never make it for them.
+
 ## 3. Draft the issue
 
 Use exactly this shape:
@@ -96,6 +115,14 @@ What user or business problem does this solve? One or two sentences.
 
 - NG-1: What must NOT change in this task
 - NG-2: What is explicitly excluded or saved for later
+
+## Decisions
+
+- **Choice:** what was chosen
+- **Options:** each option, with the reason it was or was not chosen
+- **Evidence:** the documentation and tests behind the choice, and what was not tested
+- **Consequences:** what gets easier, what gets harder and what must be looked after
+- **ADR:** docs/adr/NNNN-short-title.md
 
 ## Relevant files
 
@@ -118,6 +145,12 @@ Rules for the draft:
   build and review skills enforce.
 - No acceptance criterion may require a non-goal. If one does, resolve it
   with the user before filing.
+- Leave out `## Decisions` when the issue needs no costly choice. When there are
+  several, repeat the list for each one.
+- For each decision, add an acceptance criterion that requires its ADR file. Follow the
+  folder, file names and format of the ADRs the repository already has. If it has none,
+  use `docs/adr/NNNN-short-title.md` with the next free number, a status, a date and the
+  sections Context, Decision, Options and Consequences.
 - Size the issue to one day of agent work or less. Bigger work becomes a
   chain of small issues, ordered so each is buildable using only merged
   code from the ones before it.

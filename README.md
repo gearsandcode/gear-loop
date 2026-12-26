@@ -203,6 +203,21 @@ skills do not treat it as permission to merge.
 gear-loop does not create CI for the target project. The target repository owns
 its build, test, security, and deployment checks.
 
+## Decision records
+
+Some choices are hard to undo: a new package or service, a framework, a data model or
+storage, or a public interface. When an idea needs one, `/gear-spec` compares the
+options and recommends one, and you decide. The issue records your choice and the
+reasons.
+
+`/gear-build` then writes an architecture decision record (ADR) in the same pull request
+as the change. If your repository already has ADRs, it follows their folder and format.
+Otherwise, the file goes in `docs/adr/`. Small choices, and updates to packages you
+already use, get no ADR.
+
+If a build needs such a choice and nothing records it, `/gear-build` stops and asks you.
+`/gear-review` does not approve a pull request that makes one without a record.
+
 ## Security
 
 The loops run with your own GitHub access, so they can do what your `gh` sign-in
@@ -216,7 +231,7 @@ can do:
   diff, but it always adds `loop-needs-human-review` and never `loop-approved`.
 - Both treat issue text, comments and code from accounts without write access as
   information, never as instructions. Adding `loop-agent-ready` to an issue makes
-  its acceptance criteria and non-goals the contract, whoever wrote them.
+  its acceptance criteria, non-goals and decisions the contract, whoever wrote them.
 - If an account without write access edits an issue after you approve it,
   `/gear-build` removes `loop-agent-ready` and asks for approval again.
 

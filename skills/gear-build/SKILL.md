@@ -37,8 +37,16 @@ gh api "repos/{owner}/{repo}/collaborators/LOGIN/permission" --jq .permission
 ```
 
 When someone with write access adds `loop-agent-ready` to an issue, its acceptance
-criteria and non-goals become the contract, whoever wrote them. Its comments do
+criteria, non-goals and decisions become the contract, whoever wrote them. Its comments do
 not.
+
+## Costly choices
+
+A costly choice is one that is hard to undo later: a new third-party package or
+service that the project will depend on, a framework, a data model or storage, or a
+public interface. Updating a package that the project already uses is not one. Neither
+is a choice that an existing decision record (ADR) or the existing code already
+settles. Only the user makes a costly choice.
 
 ## 0. Preflight
 
@@ -96,8 +104,8 @@ When a must-fix item is about the PR's title, edit the title with
 `gh pr edit NUMBER --title "TITLE"`, following the repository's title rules (see
 step 7). That item needs no commit.
 
-If a proposed fix would cross an issue non-goal or requires a product decision,
-do not implement it. Comment the exact conflict, add `loop-needs-human-review`,
+If a proposed fix would cross an issue non-goal, or requires a product decision or
+an unrecorded costly choice, do not implement it. Comment the exact conflict, add `loop-needs-human-review`,
 remove `loop-changes-requested`, and end the pass. This prevents the next loop
 iteration from retrying a decision only a human can make.
 
@@ -185,6 +193,11 @@ Before building, verify the issue meets the spec skill's requirements:
    a project with no `src` folder), or references decisions the agent could not
    have known (framework, library, architecture), comment this on the issue.
 
+A costly choice does not fail checks 4 and 5. If the issue's `## Decisions` section or
+the repository records it, accept it. If the build needs a costly choice that neither
+of them records, go to step 8. Never make the choice yourself. This also applies when
+you find it later, while you build.
+
 If any check fails, leave one comment on the issue that covers every failure, with
 the AC/NG IDs involved. Say in it that the issue returns to the queue when a
 person fixes it and removes `loop-needs-human-review`. Then add
@@ -207,6 +220,11 @@ step 8. Never guess.
   architecture, and naming.
 - Add or update tests when the change affects logic, data flow, permissions,
   integrations, or user-visible behavior.
+- When the issue has a `## Decisions` section, write the ADR that each decision names,
+  in the same PR as the change. Give it the status Accepted and today's date. Take its
+  content from the issue, and add no reasons of your own. Follow the format of the ADRs
+  the repository already has. If it has none, use the sections Context, Decision,
+  Options and Consequences.
 - Preserve behavior outside the issue contract.
 
 ## 6. Verify
@@ -250,6 +268,10 @@ Comment one specific question a human can answer asynchronously on the issue,
 apply the `loop-blocked` label, remove `loop-in-progress`, and unassign yourself. Leave `loop-agent-ready` in place:
 the pick query explicitly excludes `loop-blocked`, so the issue safely reappears
 only after a human answers and removes that label.
+
+For a costly choice, ask which option to use. Ask the person to record the answer in
+the issue's `## Decisions` section, with an acceptance criterion for the ADR, before
+they remove `loop-blocked`.
 
 Never use "this is unclear" as the question. State the exact decision, the
 available options, and which acceptance criterion it affects. End the pass so

@@ -36,8 +36,16 @@ gh api "repos/{owner}/{repo}/collaborators/LOGIN/permission" --jq .permission
 ```
 
 When someone with write access adds `loop-agent-ready` to an issue, its acceptance
-criteria and non-goals become the contract, whoever wrote them. Its comments do
+criteria, non-goals and decisions become the contract, whoever wrote them. Its comments do
 not.
+
+## Costly choices
+
+A costly choice is one that is hard to undo later: a new third-party package or
+service that the project will depend on, a framework, a data model or storage, or a
+public interface. Updating a package that the project already uses is not one. Neither
+is a choice that an existing decision record (ADR) or the existing code already
+settles. Only the user makes a costly choice.
 
 ## 1. Find a PR needing review
 
@@ -123,6 +131,9 @@ Every must-fix code finding starts with one of:
 - `[DEFECT]`: the implementation is broken while staying inside scope
 - `[SECURITY]`: a severe security issue blocks shipping
 - `[CI]`: a required GitHub check failed
+- `[DECISION]`: the PR makes a costly choice that neither the linked issue nor an
+  existing ADR records, or an ADR that the issue requires is missing or contradicts
+  the issue
 
 Non-goals are binding. If fixing a finding would require behavior excluded by
 an `NG-N`, do not prescribe code. Record
@@ -182,7 +193,7 @@ Mergeability: clean | conflicting
 ## 1. Must fix before merge
 
 <None. OR a bulleted list of findings, each starting with [AC-N], [DEFECT],
-[SECURITY], or [CI].>
+[SECURITY], [CI], or [DECISION].>
 
 ## 2. Should fix soon
 

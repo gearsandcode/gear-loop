@@ -92,6 +92,10 @@ check out the PR's branch, fix only the "Must fix before merge" items, run the
 relevant checks, push, remove `loop-changes-requested`, and comment with what
 changed. End this pass.
 
+When a must-fix item is about the PR's title, edit the title with
+`gh pr edit NUMBER --title "TITLE"`, following the repository's title rules (see
+step 7). That item needs no commit.
+
 If a proposed fix would cross an issue non-goal or requires a product decision,
 do not implement it. Comment the exact conflict, add `loop-needs-human-review`,
 remove `loop-changes-requested`, and end the pass. This prevents the next loop
@@ -216,6 +220,11 @@ Review `git diff` and `git status` before shipping. Stop if the diff contains
 unrelated work or generated secrets.
 
 ## 7. Ship
+
+Before you open the PR, look for the target repository's own rules for pull request
+titles, for example in its contributing guide or agent instructions, and follow them.
+If the rules have a mark for breaking changes and users must act on this change, put
+that mark in the title. If there are no such rules, choose the title yourself.
 
 Push and open a PR with `gh pr create`. Its description must include:
 

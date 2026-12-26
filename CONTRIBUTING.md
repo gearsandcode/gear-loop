@@ -46,6 +46,21 @@ node --test scripts/check-title.test.mjs
 The first checks the skills, the labels and the README's links to files. The second
 tests the first, and the third tests the title check. If you add a rule to the validator, add a test that breaks it.
 
+## Record a decision
+
+Some choices are hard to undo, such as a new third-party package or service, a
+framework, or a change to how the skills work together. The maintainer makes these, and
+an architecture decision record (ADR) in [docs/adr/](docs/adr/) says why. Small choices
+do not need one.
+
+Add the ADR to the pull request that makes the change, as
+`docs/adr/NNNN-short-title.md` with the next free number. It has a status, a date, the
+context, the decision, the options and the consequences.
+[ADR 0001](docs/adr/0001-publish-releases-with-release-please.md) is an example.
+
+Do not rewrite an accepted ADR when a decision changes. Write a new one that replaces
+it, and link to the new one from the old one's status.
+
 ## Review
 
 A person reviews every pull request from a fork. The automated reviewer may comment

@@ -76,7 +76,8 @@ npx skills add gearsandcode/gear-loop
 
 [`skills`](https://github.com/vercel-labs/skills) is an npm package that downloads
 gear-loop from this GitHub repository, because gear-loop has no npm package of its own.
-Installing and updating both take the latest version from the `main` branch.
+Without a version tag, as here, installing and updating both take the latest version from
+the `main` branch.
 
 To skip the questions, name the agent and add `-y`:
 
@@ -106,6 +107,17 @@ npx skills update gear-spec gear-build gear-review
 
 Updating a project install changes the installed files, so get the changes onto the
 default branch before the next `/gear-build` pass, as after the first install.
+
+To stay on a fixed version, add its tag to the install command:
+
+```bash
+npx skills add 'gearsandcode/gear-loop#v0.1.0'
+```
+
+`npx skills update` then stays on that version. To move to a newer one, run the install
+command again with the newer tag. To go back to `main`, run it without a tag. The
+[releases page](https://github.com/gearsandcode/gear-loop/releases) and
+[CHANGELOG.md](CHANGELOG.md) list the versions.
 
 `skills` is a third-party tool. It sends anonymous usage data by default. To turn that
 off, set `DISABLE_TELEMETRY=1` when you run it:

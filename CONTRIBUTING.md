@@ -66,3 +66,24 @@ it, and link to the new one from the old one's status.
 A person reviews every pull request from a fork. The automated reviewer may comment
 on it, but it never runs its code or approves it. The skills never merge: the
 maintainer decides.
+
+## Releases
+
+This section is for the maintainer. After a change that needs a release is merged, a bot
+opens a release pull request with the next version and its changelog entries. The bot
+keeps that pull request up to date as more changes are merged.
+
+To publish the version:
+
+1. Read the release pull request.
+2. Approve its waiting `Validate` run. The run waits again if the bot updates the pull
+   request.
+3. When the check passes, merge it with a squash merge. This creates the tag and the
+   GitHub release.
+
+`CHANGELOG.md` is generated, so do not edit it by hand.
+
+The skills never publish a release. Only the maintainer merges the release pull request,
+and it is never merged automatically. Keep GitHub's built-in token in the release
+workflow: with a personal token, the pull request would look like the maintainer's own.
+[ADR 0001](docs/adr/0001-publish-releases-with-release-please.md) has the reasons.

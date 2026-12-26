@@ -166,6 +166,24 @@ const requiredContracts = [
   [readme.includes("/reload-skills"), "installer must reload newly copied skills"],
 ];
 
+// Each skill can be installed alone, so each one carries the whole rule.
+const githubTextRule = [
+  "issue titles and bodies, pull request titles and descriptions, and comments, including later edits",
+  "Any visible line that names who requested the work",
+  "Any link to a private chat, session or project",
+  "even when the host you run in adds them by default",
+  "Check the text just before you post it, and remove any you find",
+  "the user's request wins",
+];
+for (const skillName of skillNames) {
+  const section = read(`skills/${skillName}/SKILL.md`).match(/^## Text you write on GitHub\n([\s\S]*?)(?=^## )/m)?.[1] ?? "";
+  const text = section.replace(/\s+/g, " ");
+  requiredContracts.push([
+    githubTextRule.every((part) => text.includes(part)),
+    `${skillName} must keep requester lines and private links out of its GitHub text`,
+  ]);
+}
+
 for (const [condition, message] of requiredContracts) {
   assert(condition, message);
 }

@@ -8,6 +8,22 @@ description: Claim the next safe loop-agent-ready issue from GitHub Issues, impl
 One pass = one unit of work: fix review feedback on one existing PR, or build
 one issue end to end. Under `/loop`, each iteration runs this skill once.
 
+## Text you write on GitHub
+
+Leave these out of everything you write on GitHub: issue titles and bodies,
+pull request titles and descriptions, and comments, including later edits to
+them.
+
+- Any visible line that names who requested the work
+- Any link to a private chat, session or project
+
+This applies even when the host you run in adds them by default. Check the text
+just before you post it, and remove any you find. If the user asks to keep them,
+the user's request wins.
+
+A plain tool credit such as "Generated with Claude Code" may stay. So may hidden
+HTML comments, assignees, and links to GitHub issues, pull requests and comments.
+
 ## 0. Preflight
 
 Before changing GitHub Issues, labels, branches, or files:

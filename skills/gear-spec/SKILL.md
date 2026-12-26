@@ -159,12 +159,16 @@ Rules for the draft:
 
 Do the following in order:
 
-1. **Create the issue.** Paste the draft as the body using `--body-file -`,
-   include the `--label "loop-spec-drafted"` flag, and provide the title:
+1. **Create the issue.** Set the title, the `loop-spec-drafted` label and the whole
+   draft as the body in one command:
    ```bash
-   gh issue create --title "<title>" --label "loop-spec-drafted" --body-file -
-   # Type or paste the body, then press Ctrl+D to submit
+   gh issue create --title "<title>" --label "loop-spec-drafted" --body-file - <<'ISSUE_BODY'
+   <the full draft>
+   ISSUE_BODY
    ```
+   Keep the quotes around the first `ISSUE_BODY`, so that the shell does not change
+   backticks, `$` or quotes in the draft. Start the draft and the last `ISSUE_BODY`
+   at the beginning of the line, without the indentation shown here.
 
 2. **Verify the label was applied.** Run `gh issue view <NUMBER> --json labels`
    and confirm `loop-spec-drafted` appears in the labels array. If it is missing,

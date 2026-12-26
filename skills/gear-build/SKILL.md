@@ -150,8 +150,9 @@ Push and open a PR with `gh pr create`. Its description must include:
 If `Other behavior changes: None` is not true, stop and get the GitHub issue
 amended before opening the PR.
 
-Comment the PR URL on the GitHub issue. Add the `loop-review` label and remove
-`loop-agent-ready` and `loop-in-progress`. Never merge and never enable auto-merge.
+Comment the PR URL on the GitHub issue. On that same issue, add the `loop-review`
+label and remove `loop-agent-ready` and `loop-in-progress`. Do not add
+`loop-review` to the pull request. Never merge and never enable auto-merge.
 End the pass.
 
 ## 8. Blocked

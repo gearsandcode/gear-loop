@@ -91,7 +91,8 @@ applies that label after a final read of the issue, and that is the approval.
 ### gear-build
 Finds `loop-agent-ready` issues via `gh issue list --label loop-agent-ready --search "-label:loop-blocked"`.
 Claims an issue by assigning it and adding the `loop-in-progress` label. When the PR
-is opened, adds the `loop-review` label and removes `loop-agent-ready` and `loop-in-progress`.
+is opened, adds the `loop-review` label to the issue and removes `loop-agent-ready` and
+`loop-in-progress` from it. The PR does not get `loop-review`.
 
 ### gear-review
 Reviews open PRs and sets `loop-approved`, `loop-changes-requested`, or

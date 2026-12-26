@@ -110,7 +110,9 @@ Set up this repository for gear-loop.
 1. Check that `gh auth status` and `gh repo view` work, and that my account can push
    to this repository. If the `project` scope is missing, run
    `gh auth refresh -s project` and let me finish in the browser. If `GH_TOKEN` is
-   set, ask me for a new token instead, because that command cannot change it.
+   set, that command cannot change it. Ask me to create a new token, set `GH_TOKEN`
+   myself outside this chat, and then restart you. Never ask for a token in the chat,
+   and never print one.
 2. Find a Projects v2 board titled with the repository name
    (`gh repo view --json name --jq .name`), because gear-spec finds the board by that
    title. If there is none, create it for this repository. Keep the default Status

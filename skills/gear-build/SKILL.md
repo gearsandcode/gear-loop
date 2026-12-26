@@ -141,6 +141,22 @@ builder loop may run per repository at a time.
 
 ## 4. Read and validate
 
+Fetch the full issue once, and keep that text:
+
+```bash
+gh issue view NUMBER --json title,body
+```
+
+Before you change any code, repeat the edit check from step 3 with the same
+commands, because the issue may have changed since that check. Look at every title
+change and edit after the latest time `loop-agent-ready` was added. If any was made
+by an account without write access, or no account is shown, build nothing. Remove
+`loop-agent-ready` and `loop-in-progress`, unassign yourself, comment that the issue
+changed after approval and needs approval again, and end the pass.
+
+Build only from the text you fetched. If you fetch the acceptance criteria again,
+repeat the check before you use them.
+
 Before building, verify the issue meets the spec skill's requirements:
 
 1. **Has AC-N IDs.** Every acceptance criterion has a stable `AC-N` prefix. If

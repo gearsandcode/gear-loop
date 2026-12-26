@@ -1,4 +1,4 @@
-name: Validate Finn-loop
+name: Validate gear-loop
 
 on:
   pull_request:
@@ -22,3 +22,5 @@ jobs:
           node-version: 24
       - name: Validate skills and safety contracts
         run: node scripts/validate.mjs
+      - name: Test the validator
+        run: node --test scripts/validate.test.mjs

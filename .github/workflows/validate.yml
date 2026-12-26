@@ -2,6 +2,7 @@ name: Validate gear-loop
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
   push:
     branches:
       - main
@@ -24,3 +25,10 @@ jobs:
         run: node scripts/validate.mjs
       - name: Test the validator
         run: node --test scripts/validate.test.mjs
+      - name: Test the title check
+        run: node --test scripts/check-title.test.mjs
+      - name: Check the pull request title
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: node scripts/check-title.mjs

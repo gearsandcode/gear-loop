@@ -1,7 +1,8 @@
 # Gear-loop
 
-Three skills for Claude Code and opencode that turn GitHub Issues and GitHub Projects
-into a small, human-gated AI software factory. It is based on
+Three skills for coding agents that turn GitHub Issues and GitHub Projects into a
+small, human-gated AI software factory. Claude Code and opencode are supported, and
+[four more agents](#supported-agents) are waiting for a test. It is based on
 [Finn-loop](https://github.com/finna/Finn-loop) by Alex Finn.
 
 ```mermaid
@@ -30,8 +31,8 @@ auto-merge by themselves**.
   verdict. It files each untracked should-fix finding automatically as a
   `loop-spec-drafted` issue.
 
-The `gear-` prefix avoids collisions with commands bundled with Claude Code or opencode and
-with generic personal skills such as `/review` or `/build`.
+The `gear-` prefix avoids collisions with commands bundled with your agent and with
+generic personal skills such as `/review` or `/build`.
 
 ## A real example
 
@@ -45,13 +46,29 @@ This repository is built with its own loop. Here is one pass through it:
    found nothing to fix before merging and applied `loop-approved`. It also filed
    one finding as a new issue.
 
+## Supported agents
+
+"Supported" means that a build and a review have finished in that agent. "Untested"
+means that its documentation says it can read the skills, but nobody has run them there
+yet. Each untested agent links to an issue that says how to test it.
+
+| Agent | Status | Start a skill |
+| --- | --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/overview) | Supported | `/gear-build` |
+| [opencode](https://opencode.ai), versions 1 and 2 | Supported | `/gear-build` |
+| Codex CLI | [Untested](https://github.com/gearsandcode/gear-loop/issues/84) | `$gear-build` |
+| GitHub Copilot CLI | [Untested](https://github.com/gearsandcode/gear-loop/issues/85) | `/gear-build` |
+| Grok Build, formerly Cursor | [Untested](https://github.com/gearsandcode/gear-loop/issues/86) | `/gear-build` |
+| Antigravity CLI | [Untested](https://github.com/gearsandcode/gear-loop/issues/87) | `/gear-build` |
+
+`/gear-spec`, `/gear-build` and `/gear-review` in the rest of this README stand for your
+agent's own form. In Codex CLI, for example, `/gear-spec` is `$gear-spec`.
+
 ## Requirements
 
 - A Git repository hosted on GitHub, with a working `origin` remote
-- One of these agents:
-  - [Claude Code](https://code.claude.com/docs/en/overview) 2.1.71 or newer, the
-    first version with `/loop`
-  - [opencode](https://opencode.ai)
+- One of the [agents in the table](#supported-agents). Claude Code must be 2.1.71 or
+  newer, the first version with `/loop`
 - [Node.js](https://nodejs.org) 22.20 or newer, for the install command
 - [GitHub Projects](https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects)
   enabled for the repository
@@ -61,8 +78,8 @@ This repository is built with its own loop. Here is one pass through it:
   `loop-approved` verdicts; without required CI, gear-loop escalates the PR for
   human review
 
-Both agents can repeat a pass: Claude Code with `/loop`, and opencode with a short
-shell loop. [Daily rhythm](#daily-rhythm-15-minutes) shows both.
+Claude Code repeats a pass with `/loop`, and the other agents with a short shell loop.
+[Repeat a pass](#repeat-a-pass) shows both.
 
 ## Install
 
@@ -79,14 +96,30 @@ gear-loop from this GitHub repository, because gear-loop has no npm package of i
 Without a version tag, as here, installing and updating both take the latest version from
 the `main` branch.
 
-To skip the questions, name the agent and add `-y`:
+To skip the questions, name the agent with `-a` and add `-y`. For example, for Claude
+Code:
 
-| | Claude Code | opencode |
+```bash
+npx skills add gearsandcode/gear-loop -a claude-code -y
+```
+
+For another agent, use its value from this table. To install for every project, add `-g`.
+
+| Agent | `-a` value | Project folder |
 | --- | --- | --- |
-| This project | `npx skills add gearsandcode/gear-loop -a claude-code -y` | `npx skills add gearsandcode/gear-loop -a opencode -y` |
-| Every project | `npx skills add gearsandcode/gear-loop -a claude-code -g -y` | `npx skills add gearsandcode/gear-loop -a opencode -g -y` |
-| Project folder | `.claude/skills` | `.agents/skills` |
-| Load the skills | Run `/reload-skills` or restart | Restart |
+| Claude Code | `claude-code` | `.claude/skills` |
+| opencode | `opencode` | `.agents/skills` |
+| Codex CLI | `codex` | `.agents/skills` |
+| GitHub Copilot CLI | `github-copilot` | `.agents/skills` |
+| Grok Build | `cursor` | `.agents/skills` |
+| Antigravity CLI | `antigravity-cli` | `.agents/skills` |
+
+All agents except Claude Code share `.agents/skills`, so one project install covers all
+five. The Grok Build terminal may not read that folder. If it does not find the skills,
+install them with `-a claude-code`, because it should also read `.claude/skills`.
+
+Then restart your agent to load the skills. In Claude Code, you can run `/reload-skills`
+instead.
 
 Installing for one project adds the project folder from the table and a
 `skills-lock.json` file to your repository. Get both onto the default branch before
@@ -149,7 +182,8 @@ do it yourself.
 Set up this repository for gear-loop.
 
 1. Check that `gh auth status` and `gh repo view` work, and that my account can push
-   to this repository. If the `project` scope is missing, run
+   to this repository. If you run in a sandbox that blocks the network or writing to
+   `.git`, ask me for permission. If the `project` scope is missing, run
    `gh auth refresh -s project` and let me finish in the browser. If `GH_TOKEN` is
    set, that command cannot change it. Ask me to create a new token, set `GH_TOKEN`
    myself outside this chat, and then restart you. Never ask for a token in the chat,
@@ -174,7 +208,7 @@ Set up this repository for gear-loop.
 6. Run `git status --porcelain`. If it lists files, name them and ask me before you
    commit anything. gear-build needs a clean working tree, and the skill files must be
    on the default branch if they were installed for this project only.
-7. Tell me what is missing, then how to run my first spec.
+7. Tell me what is missing, then how to start gear-spec in this agent for my first spec.
 ```
 
 ## Daily rhythm (~15 minutes)
@@ -182,9 +216,8 @@ Set up this repository for gear-loop.
 1. Run `/gear-spec` whenever an idea hits you. Read the filed issue; if you
    approve the exact contract, apply `loop-agent-ready` to the issue. That label is
    your approval, and the skills never apply it.
-2. Build and review. In Claude Code, start `/loop /gear-build`. If you want reviews
-   to happen continuously, run `/loop /gear-review` in a second session. In
-   opencode, use the shell loop below.
+2. Build and review with `/gear-build` and `/gear-review`, once each or on repeat.
+   [Repeat a pass](#repeat-a-pass) says how in each agent.
 3. Read the verdict on each PR and decide what happens next. The skills never
    merge a PR by themselves. One that is `loop-approved`, conflict-free, and green
    on all required checks is ready for your decision. For a
@@ -194,10 +227,14 @@ Set up this repository for gear-loop.
 4. Answer concrete questions on `loop-blocked` issues, then remove the `loop-blocked`
    label so a future build pass can resume them.
 
-### Repeat a pass in opencode
+### Repeat a pass
 
-Run this in a terminal, from your project's folder. It starts a new pass one minute
-after the last one ends, until you press Ctrl+C:
+In Claude Code, start `/loop /gear-build`. If you want reviews to happen continuously,
+run `/loop /gear-review` in a second session.
+
+In any other agent, run a shell loop in a terminal, from your project's folder. It starts
+a new pass one minute after the last one ends, until you press Ctrl+C. This one is for
+opencode:
 
 ```bash
 while true; do
@@ -209,18 +246,39 @@ done
 
 The line with `130` makes Ctrl+C stop the loop during a pass in version 2 of opencode.
 
-For continuous reviews, run the same loop with `gear-review` in a second terminal.
+For another agent, replace the `opencode` line with the command from this table. For
+continuous reviews, run the same loop with `gear-review` in a second terminal.
 
-Nobody can answer a permission request in such a run. When opencode would ask, it
-rejects the request, so that step fails and the pass may end early. Decide in your
-opencode configuration which commands the loop may use without asking. Versions 1 and
-2 of opencode use different formats for this, and `opencode --version` shows which one
-you have. Follow the permissions page for [version 1](https://opencode.ai/v1/docs/permissions/)
-or [version 2](https://opencode.ai/docs/permissions/).
+| Agent | Command for one pass | A permission request when nobody can answer |
+| --- | --- | --- |
+| opencode | `opencode run "@gear-build"` | Rejected |
+| Codex CLI | `codex exec --approve-for-me '$gear-build'` | Sent to an automatic reviewer |
+| GitHub Copilot CLI | `copilot -p '/gear-build' --no-ask-user --allow-tool='shell(git:*), shell(gh:*)'` | Denied, unless `--allow-tool` covers it |
+| Grok Build | `grok -p '/gear-build' --permission-mode dontAsk`, with `--allow` rules | Denied, unless `--allow` covers it |
+| Antigravity CLI | `agy -p '/gear-build'` | Blocked, and the run still reports success |
+
+The commands for [untested agents](#supported-agents) come from their documentation.
+Nobody has run gear-loop with them yet.
+
+When a request is refused, that step fails and the pass may end early. Decide in your
+agent's configuration which commands the loop may use without asking:
+
+- **opencode:** versions 1 and 2 use different formats, and `opencode --version` shows
+  which one you have. Follow the permissions page for
+  [version 1](https://opencode.ai/v1/docs/permissions/) or
+  [version 2](https://opencode.ai/docs/permissions/).
+- **Codex CLI:** by default, its sandbox has no network access and cannot write to
+  `.git`, so `gh`, commits and pushes need permission. See
+  [approvals and security](https://learn.chatgpt.com/docs/agent-approvals-security).
+- **GitHub Copilot CLI:** see
+  [allowing tools](https://docs.github.com/en/copilot/how-tos/copilot-cli/allowing-tools).
+- **Grok Build:** see [permissions](https://docs.grok.com/build/features/permissions).
+- **Antigravity CLI:** see [permissions](https://antigravity.google/docs/permissions).
+  Read the output of each run, because a blocked step does not make it fail.
 
 ### Before you leave it running
 
-Run only one builder loop per repository. Use separate clean worktrees if you
+Run only one builder loop per repository, whichever agent runs it. Use separate clean worktrees if you
 intentionally operate on more than one repository task at once.
 
 ## What `loop-approved` means
@@ -281,7 +339,7 @@ can do:
 - The skills never merge or enable auto-merge by themselves.
 
 Each loop runs only while it stays open: `/loop` needs its Claude Code session, and
-the shell loop for opencode needs its terminal. Watch the first
+the shell loop needs its terminal. Watch the first
 few passes and your usage before leaving a new installation unattended.
 
 ## Roadmap

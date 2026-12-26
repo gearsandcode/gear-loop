@@ -56,7 +56,6 @@ for (const match of readme.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
 // gear-spec creates the labels, so its `gh label create` lines are the source of
 // truth. Collect every problem before failing, so one run lists them all.
 const labelPrefix = "loop-";
-const roadmapLabels = { "README.md": ["loop-stuck"] };
 
 function createdLabels(text) {
   return [...text.matchAll(/^\s*gh label create\s+(?:"([^"]+)"|'([^']+)'|(\S+))/gm)].map(
@@ -132,9 +131,8 @@ for (const file of labelFiles) {
     }
   }
 
-  const known = [...labels, ...(roadmapLabels[file] ?? [])];
   for (const match of text.matchAll(/(?<![\w-])loop-[a-z0-9][\w-]*/gi)) {
-    if (labels.length > 0 && !known.includes(match[0].toLowerCase())) {
+    if (labels.length > 0 && !labels.includes(match[0].toLowerCase())) {
       report(match.index, match[0], `uses "${match[0]}", which gear-spec does not create`);
     }
   }

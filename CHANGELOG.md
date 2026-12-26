@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.2.0](https://github.com/gearsandcode/gear-loop/compare/v0.1.0...v0.2.0) (2026-12-26)
+
+
+### Added
+
+* check the format of pull request titles ([#69](https://github.com/gearsandcode/gear-loop/issues/69)) ([5317bbc](https://github.com/gearsandcode/gear-loop/commit/5317bbcb90dcf1c32f0d9402856ac0f4c7ad945c))
+* publish versions with release-please ([#74](https://github.com/gearsandcode/gear-loop/issues/74)) ([6ab6bc5](https://github.com/gearsandcode/gear-loop/commit/6ab6bc583c84236b1b2d436c89730e2c40a6b4d2))
+* record architecture and package decisions ([#71](https://github.com/gearsandcode/gear-loop/issues/71)) ([b4ac9c7](https://github.com/gearsandcode/gear-loop/commit/b4ac9c7ebb674a2daa803824ba19ccccc8188a31))
+
+
+### Fixed
+
+* accept only decisions made before the pull request ([#77](https://github.com/gearsandcode/gear-loop/issues/77)) ([30f6eee](https://github.com/gearsandcode/gear-loop/commit/30f6eeef45e263473abc422aada8e8356ead74ea))
+
+
+### Documentation
+
+* add decision records and the release tool decision ([#70](https://github.com/gearsandcode/gear-loop/issues/70)) ([03ff20a](https://github.com/gearsandcode/gear-loop/commit/03ff20a9ea7fe212470d5d021a7dadafc6c3f268))
+
 ## [0.1.0](https://github.com/gearsandcode/gear-loop/releases/tag/v0.1.0) (2026-12-26)
 
 ### Added

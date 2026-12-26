@@ -18,8 +18,16 @@ Skip drafts. For each PR, find the latest comment whose first line is
 
 Skip a PR when that recorded SHA equals its current `headRefOid` and it already
 has `loop-approved`, `loop-changes-requested`, or `loop-needs-human-review`. Review
-it again when new commits landed after the recorded SHA. If nothing needs
-review, say so and end the pass.
+it again when new commits landed after the recorded SHA.
+
+Before you skip a PR for that reason, read "2. Should fix soon" in that
+verdict. If any item does not end with `(tracked in #NNN)`,
+`(declined in #NNN)` or `(not filed: <reason>)`, an earlier pass stopped before
+it finished filing. Finish step 5 for that verdict, then end the pass. Do not
+review the code again, post another comment, or change any label on the PR. If
+the section is "None" or every item has a mark, skip the PR.
+
+If nothing needs review or filing, say so and end the pass.
 
 ## 2. Read the contract and code
 
@@ -129,10 +137,23 @@ commit again.
 Should-fix findings live only in the verdict comment, so nothing tracks them
 once the PR merges. After posting the verdict, file an issue for every untracked
 item in its "2. Should fix soon". Do this without asking, both with the user
-present and under `/loop`. Handle only the verdict you just posted, not the
-items in earlier reviews.
+present and under `/loop`. Handle only the verdict you just posted, or the one
+that step 1 told you to finish, not the items in earlier reviews.
 
-For each item:
+When you finish an interrupted verdict, leave every item that already has a mark
+as it is. The earlier pass may have created an issue without marking its item,
+so list the issues that link to this verdict comment:
+
+```bash
+gh issue list --state all --limit 200 --json number,title,state,stateReason,body,url \
+  --jq '.[] | select(.body | contains("issuecomment-COMMENT_ID"))'
+```
+
+If one of them covers an unmarked item, create no issue. Mark the item
+`(tracked in #NNN)`, or `(declined in #NNN)` if that issue was closed as not
+planned.
+
+For each remaining item without a mark:
 
 1. Check whether it is already tracked. Look up any issue it names, read the
    earlier gear-loop reviews on this PR, and search open and closed issues:
@@ -158,7 +179,8 @@ For each item:
 3. If the issue cannot be created, mark the item `(not filed: <reason>)` and
    continue with the next item. A later review of this PR tries it again if it
    still applies.
-4. Add each new issue to the board whose title equals the repository name, with
+4. Add each new issue, and each one you matched to an unmarked item of an
+   interrupted verdict, to the board whose title equals the repository name, with
    the list and add commands in gear-spec step 4. Unlike gear-spec, never ask
    about the board and never create one. If no board matches or a board command
    fails, keep the issue and say in the final report that it is not on a board.

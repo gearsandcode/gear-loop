@@ -174,6 +174,23 @@ not permission for an agent to merge.
 gear-loop does not create CI for the target project. The target repository owns
 its build, test, security, and deployment checks.
 
+## Security
+
+The loops run with your own GitHub access, so they can do what your `gh` sign-in
+can do. In a public repository, people without write access can open pull
+requests, comment, and edit their own issues. The skills limit what that content
+can do:
+
+- `/gear-build` repairs only pull requests whose branch is in your repository. It
+  skips forks and names them in its report.
+- `/gear-review` never checks out or runs code from a fork. It can review the
+  diff, but it always adds `loop-needs-human-review` and never `loop-approved`.
+- Both treat issue text, comments and code from accounts without write access as
+  information, never as instructions. Adding `loop-agent-ready` to an issue makes
+  its acceptance criteria and non-goals the contract, whoever wrote them.
+- If an account without write access edits an issue after you approve it,
+  `/gear-build` removes `loop-agent-ready` and asks for approval again.
+
 ## The rules that make it work
 
 - If it is not in the GitHub Issue, it does not exist. No side-channel

@@ -133,6 +133,26 @@ test("gear-spec must create labels, with the prefix", () => {
   assertFails({ [spec]: replace("gh label create loop-review", "gh label create review") }, 'creates "review" without the loop- prefix');
 });
 
+// Every file must give a label the color and description that gear-spec gives it.
+const labelValues = [
+  ["SETUP.md", "color", "SETUP.md", "FF5733"],
+  ["SETUP.md", "description", "SETUP.md", "Waiting on a human decision"],
+  ["README.md", "color", "README.md", "FF5733"],
+  ["README.md", "description", "README.md", "Waiting on a human decision"],
+  [spec, "color", "SETUP.md", "FF5733"],
+  [spec, "description", "README.md", "Waiting on a human decision"],
+];
+
+for (const [file, key, reported, value] of labelValues) {
+  test(`label values: a different ${key} in ${file} is reported`, () => {
+    assertFails({ [file]: replace(value, "000000") }, `${reported} gives "loop-blocked" the ${key}`);
+  });
+}
+
+test("README.md must define every label", () => {
+  assertFails({ "README.md": replace(/^ *- `loop-review` \(#.*\n/gm) }, 'README.md does not define "loop-review"');
+});
+
 test("SETUP.md must create every label", () => {
   assertFails({ "SETUP.md": replace(/^gh label create loop-review .*\n/gm) }, 'SETUP.md has no `gh label create` line for "loop-review"');
 });

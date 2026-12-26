@@ -42,11 +42,11 @@ gh label create loop-in-progress --color "0E8A16" \
 gh label create loop-review --color "B60205" \
   --description "Ready for PR review" || true
 gh label create loop-approved --color "0e8a16" \
-  --description "loop reviewer approved" || true
+  --description "gear-loop reviewer approved" || true
 gh label create loop-blocked --color "FF5733" \
-  --description "Blocked by external dependency" || true
+  --description "Waiting on a human decision" || true
 gh label create loop-changes-requested --color "d4c5f9" \
-  --description "Changes requested by loop reviewer" || true
+  --description "Changes requested by gear-loop reviewer" || true
 gh label create loop-needs-human-review --color "bfd4f2" \
   --description "Escalated — human decision required" || true
 ```

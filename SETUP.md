@@ -40,26 +40,16 @@ Issue lifecycle is tracked by **labels**, not project columns.
 
 ## Step 2: Create required repository labels
 
-Issue and PR lifecycle is tracked by labels, not project columns:
-
-- **loop-spec-drafted** — issue filed, waiting user approval
-- **loop-agent-ready** — user approved; builder agent may claim it
-- **loop-in-progress** — agent is building it
-- **loop-review** — PR opened, waiting review
-- **loop-blocked** — waiting on a human decision
-- **bug** — something isn't working
-- **feature** — new feature or enhancement
-- **loop-approved** — gear-loop reviewer approved
-- **loop-changes-requested** — changes requested by gear-loop reviewer
-- **loop-needs-human-review** — escalated; human decision required
+Issue and PR lifecycle is tracked by labels, not project columns. These commands
+create the eight labels:
 
 ```bash
 gh label create loop-spec-drafted --color "58A6FF" --description "Issue drafted, waiting user approval" || true
 gh label create loop-agent-ready --color "52FF5A" --description "Agent can work on this" || true
 gh label create loop-in-progress --color "0E8A16" --description "Agent is building it" || true
 gh label create loop-review --color "B60205" --description "Ready for PR review" || true
-gh label create loop-blocked --color "FF5733" --description "Blocked by external dependency" || true
 gh label create loop-approved --color "0e8a16" --description "gear-loop reviewer approved" || true
+gh label create loop-blocked --color "FF5733" --description "Waiting on a human decision" || true
 gh label create loop-changes-requested --color "d4c5f9" --description "Changes requested by gear-loop reviewer" || true
 gh label create loop-needs-human-review --color "bfd4f2" --description "Escalated — human decision required" || true
 ```
@@ -100,51 +90,42 @@ Reviews open PRs and sets `loop-approved`, `loop-changes-requested`, or
 
 ## Troubleshooting
 
-### "No loop-agent-ready issues found" in builder
-- Check `gh issue list --label loop-agent-ready --search "-label:loop-blocked -label:loop-needs-human-review"` returns issues.
+### gear-build finds no issues
 
-### Skills cannot manage labels
-- Ensure your `GH_TOKEN` has `repo` scope. Run `gh auth status` to verify.
-
-### `gh project` commands fail with permission errors
-- Ensure your `GH_TOKEN` has `project` scope. Run `gh auth refresh -s project`.
-
-## Workarounds and known issues
-
-### `gh project field-create` doesn't add to existing Status field
-The `gh project field-create` command creates a **new field**, not a new state
-within the existing Status field. The GitHub CLI currently has no way to add
-options to the pre-existing Status single-select field. **Workaround:** use
-GitHub **labels** for lifecycle states instead of project columns. The skills
-use `loop-agent-ready`, `loop-in-progress`, `loop-review`, `loop-blocked` etc. as labels, and the
-project Status field stays at its defaults (Todo, In Progress, Done).
-
-### GraphQL mutations for single-select options don't work with user tokens
-The `addProjectV2SingleSelectFieldOption` GraphQL mutation requires either
-an organization-level context or a fine-grained PAT with the right mutation
-path, and even then the mutation name varies by GitHub CLI version. **Workaround:**
-skip custom project states entirely — labels are the mechanism for tracking
-where issues/PRs are in the pipeline.
-
-### Fine-grained PATs may lack `read:org` scope
-GitHub fine-grained PATs default without `read:org`, which `gh project create`
-needs to target an organization. **Workaround 1:** use
-`--owner @me` instead to target your personal account. **Workaround 2:** switch
-to a classic PAT via `gh auth login --with-token`, which includes `repo`,
-`project`, and `admin:org` by default.
-
-### Classic PAT missing `read:org` breaks project creation
-A classic PAT without `read:org` scope fails with "Resource not accessible by
-integration" when `gh project create` targets an organization. **Fix:** either
-(1) go to GitHub → Settings → Developer settings → Personal access tokens →
-edit the token and add the `read:org` scope, or (2) use `--owner @me` to
-create the project under your personal account instead.
-
-### Token expiration
-GitHub tokens can expire or be revoked. If `gh` commands start failing with
-401/403 errors:
+Run the command that gear-build uses. An issue is listed only when it is open, has
+`loop-agent-ready`, and has neither `loop-blocked` nor `loop-needs-human-review`:
 
 ```bash
-gh auth login --with-token <<< "$YOUR_TOKEN"
-gh auth status  # verify scopes are still valid
+gh issue list --state open --label loop-agent-ready --search "-label:loop-blocked -label:loop-needs-human-review"
 ```
+
+### A scope is missing
+
+The skills need the `repo` and `project` scopes. `gh auth status` shows the scopes you
+have, and whether `gh` uses a stored login or the `GH_TOKEN` variable.
+
+- **Stored login:** add the scope, and finish in the browser:
+
+  ```bash
+  gh auth refresh -s project
+  ```
+
+- **`GH_TOKEN` is set:** `gh auth refresh` cannot change that token. Create a new
+  classic token with the `repo`, `read:org` and `project` scopes, and set `GH_TOKEN`
+  to it. Or unset `GH_TOKEN` and run `gh auth login -s project`.
+
+### A fine-grained token cannot open your board
+
+Fine-grained tokens cannot access a project board that a user account owns. Use a
+stored login or a classic token for a personal board.
+
+### `gh` fails with "Bad credentials" (HTTP 401)
+
+The token has expired, was revoked or is wrong. Run `gh auth login -s project`
+again, or set `GH_TOKEN` to a new token.
+
+### You want more Status columns on the board
+
+The skills do not need them, because labels track each step. `gh` has no command that
+adds an option to the Status field, and `gh project field-create` makes a new field
+instead.

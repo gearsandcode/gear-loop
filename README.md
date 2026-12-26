@@ -108,20 +108,21 @@ Set up this repository for gear-loop.
 
 1. Check that `gh auth status` and `gh repo view` work, and that my account can push
    to this repository. If the `project` scope is missing, run
-   `gh auth refresh -s project` and let me finish in the browser.
+   `gh auth refresh -s project` and let me finish in the browser. If `GH_TOKEN` is
+   set, ask me for a new token instead, because that command cannot change it.
 2. Find a Projects v2 board titled with the repository name
    (`gh repo view --json name --jq .name`), because gear-spec finds the board by that
    title. If there is none, create it for this repository. Keep the default Status
    values (Todo, In Progress, Done), because labels track the lifecycle.
-3. Create these labels, and skip any that exist:
-   - `loop-spec-drafted` — blue (#58A6FF) — Issue drafted, waiting user approval
-   - `loop-agent-ready` — green (#28a745) — Ready for agent to build
-   - `loop-in-progress` — green (#0E8A16) — Agent is building it
-   - `loop-review` — red (#B60205) — Ready for PR review
-   - `loop-blocked` — red (#d73a4a) — Blocked, agent cannot proceed
-   - `loop-approved` — green (#0e8a16) — gear-loop reviewer approved
-   - `loop-changes-requested` — purple (#d4c5f9) — Changes requested by reviewer
-   - `loop-needs-human-review` — blue (#bfd4f2) — Escalated, human decision required
+3. Create these labels, with this color and description, and skip any that exist:
+   - `loop-spec-drafted` (#58A6FF): Issue drafted, waiting user approval
+   - `loop-agent-ready` (#52FF5A): Agent can work on this
+   - `loop-in-progress` (#0E8A16): Agent is building it
+   - `loop-review` (#B60205): Ready for PR review
+   - `loop-approved` (#0e8a16): gear-loop reviewer approved
+   - `loop-blocked` (#FF5733): Waiting on a human decision
+   - `loop-changes-requested` (#d4c5f9): Changes requested by gear-loop reviewer
+   - `loop-needs-human-review` (#bfd4f2): Escalated — human decision required
 4. Check that gear-spec, gear-build and gear-review are in your list of skills.
 5. Tell me the repository's default branch (do not assume it is main), its required
    GitHub checks, the open issues labeled loop-agent-ready but not loop-blocked, and

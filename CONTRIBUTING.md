@@ -44,7 +44,24 @@ node --test scripts/check-title.test.mjs
 ```
 
 The first checks the skills, the labels and the README's links to files. The second
-tests the first, and the third tests the title check. If you add a rule to the validator, add a test that breaks it.
+tests the first, and that the hook below runs every command. The third tests the title
+check. If you add a rule to the validator, add a test that breaks it.
+
+A hook can run these commands before each commit and stop the commit when one fails. It
+is optional, and off until you run this once in your clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+To turn it off:
+
+```bash
+git config --unset core.hooksPath
+```
+
+The hook checks the files in your working folder, including changes that you have not
+staged. `Validate` still checks every pull request.
 
 ## Record a decision
 

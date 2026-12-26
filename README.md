@@ -178,8 +178,10 @@ For continuous reviews, run the same loop with `gear-review` in a second termina
 
 Nobody can answer a permission request in such a run. When opencode would ask, it
 rejects the request, so that step fails and the pass may end early. Decide in your
-opencode configuration which commands the loop may use without asking. The
-[permissions documentation](https://opencode.ai/docs/permissions/) explains how.
+opencode configuration which commands the loop may use without asking. Versions 1 and
+2 of opencode use different formats for this, and `opencode --version` shows which one
+you have. Follow the permissions page for [version 1](https://opencode.ai/v1/docs/permissions/)
+or [version 2](https://opencode.ai/docs/permissions/).
 
 ### Before you leave it running
 

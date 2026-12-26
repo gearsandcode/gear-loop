@@ -191,6 +191,19 @@ can do:
 `/loop` runs only while its Claude Code session remains open. Watch the first
 few passes and your usage before leaving a new installation unattended.
 
+## Roadmap
+
+These are plans, not current features:
+
+1. **Run without an open session.** Run the build and review loops in GitHub Actions,
+   so they do not stop when your computer sleeps.
+2. **Stop after repeated failed fixes.** When two repair rounds on a pull request have
+   failed, hand it to a person.
+3. **Build issues in order.** Let an issue name the ones it depends on, and keep it
+   out of the queue until they close.
+4. **Show what needs a person.** Add a read-only skill that lists the issues to
+   approve, the questions to answer and the pull requests to merge.
+
 ## Contributing
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to propose, make and check a change.

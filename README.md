@@ -95,8 +95,21 @@ uncommitted files. Installing for every project adds no files to the repository.
 
 If you use opencode, keep only one copy of the skills: install them for the project or
 for every project, not both. When there are two copies, opencode may load either one,
-so a pass can run an old version. To see which files it loads, run
-`opencode debug skill` in the project's folder.
+so a pass can run an old version. To see which files it loads, run the command for your
+`opencode --version` in the project's folder.
+
+Version 1:
+
+```bash
+opencode debug skill
+```
+
+Version 2. If it prints nothing, wait a few seconds and run it again, because opencode
+loads the skills in the background:
+
+```bash
+opencode api skill.list --param "location[directory]=$PWD" | grep -o '"path":"[^"]*/gear-[^"]*"'
+```
 
 To update the skills later, run this in the project, or add `-g` if you installed
 them for every project:
@@ -186,10 +199,13 @@ after the last one ends, until you press Ctrl+C:
 
 ```bash
 while true; do
-  opencode run --command gear-build
+  opencode run "@gear-build"
+  [ $? -eq 130 ] && break
   sleep 60
 done
 ```
+
+The line with `130` makes Ctrl+C stop the loop during a pass in version 2 of opencode.
 
 For continuous reviews, run the same loop with `gear-review` in a second terminal.
 

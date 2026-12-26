@@ -176,6 +176,8 @@ Set up this repository for gear-loop.
    merge a PR by themselves. One that is `loop-approved`, conflict-free, and green
    on all required checks is ready for your decision. For a
    `loop-needs-human-review` PR, first read and resolve the reason for escalation.
+   A PR also goes to you when two repair rounds in a row have failed. Remove
+   `loop-needs-human-review` to give it a new review and two new repair rounds.
 4. Answer concrete questions on `loop-blocked` issues, then remove the `loop-blocked`
    label so a future build pass can resume them.
 
@@ -256,6 +258,8 @@ can do:
   comment or review cannot expand scope — only editing the GitHub issue can.
 - Blocked issues and human-escalated PRs leave the automated queue until a
   human resolves them.
+- After two failed repair rounds in a row, a PR goes to a person instead of back to
+  `/gear-build`.
 - Spec quality is the bottleneck. Vague acceptance criteria produce confident
   wrong PRs; let `/gear-spec` ask as many questions as it needs.
 - The skills never merge or enable auto-merge by themselves.

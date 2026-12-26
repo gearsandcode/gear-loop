@@ -3,6 +3,9 @@
 This guide covers setting up GitHub Projects and labels to work with gear-loop.
 It does not install the skills: see [Install](README.md#install) in the README for that.
 
+Decision records (ADRs) need no setup. [Decision records](README.md#decision-records) in
+the README says when the skills write one.
+
 ## Prerequisites
 
 - The repository must have GitHub Projects enabled (enabled by default on public

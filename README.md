@@ -3,7 +3,7 @@
 Three Claude Code skills that turn GitHub Issues + GitHub Projects into a small, human-gated
 AI software factory:
 
-**idea → `/gear-spec` interviews you and files the issue → you mark it `agent-ready` → `/gear-build` claims it and opens a PR → `/gear-review` posts
+**idea → `/gear-spec` interviews you and files the issue → you mark it `loop-agent-ready` → `/gear-build` claims it and opens a PR → `/gear-review` posts
 a verdict → you merge.**
 
 Three skills, one approval label, one rule: **humans merge**.
@@ -12,7 +12,7 @@ Three skills, one approval label, one rule: **humans merge**.
   interviews you until the behavior is unambiguous, then creates a GitHub issue with
   acceptance criteria (`AC-N`) and non-goals (`NG-N`) and adds it to the project board.
 - [`skills/gear-build`](skills/gear-build/SKILL.md) — claims the next safe
-  `agent-ready` issue, implements only its contract, verifies it, and opens a
+  `loop-agent-ready` issue, implements only its contract, verifies it, and opens a
   PR. Runs repeatedly with `/loop /gear-build`.
 - [`skills/gear-review`](skills/gear-review/SKILL.md) — reviews open PRs against
   their linked issue and required GitHub checks, then posts a three-group
@@ -54,22 +54,19 @@ Set up a GitHub Project board for this repository.
 2. Create a new Projects v2 board for this repo with the title "Development Board"
    and the description "gear-loop agent development board".
    Store the project ID for the next steps.
-3. Ensure the board has a Status field (single-select) with these exact states:
-   - Backlog
-   - agent-ready
-   - In Progress
-   - Review
-   - Done
-   If the field exists but missing states, add them. If it exists with extra states,
-   leave them (the skills only use the named states above).
+3. Leave the board's Status field at its default states (Todo, In Progress, Done).
+   The skills track the lifecycle with labels, not board columns.
 4. Create these labels on the repo (skip if they already exist):
-   - `agent-ready` — green (#28a745) — Ready for agent to build
-   - `blocked` — red (#d73a4a) — Blocked, agent cannot proceed
+   - `loop-spec-drafted` — blue (#58A6FF) — Issue drafted, waiting user approval
+   - `loop-agent-ready` — green (#28a745) — Ready for agent to build
+   - `loop-in-progress` — green (#0E8A16) — Agent is building it
+   - `loop-review` — red (#B60205) — Ready for PR review
+   - `loop-blocked` — red (#d73a4a) — Blocked, agent cannot proceed
    - `loop-approved` — green (#0e8a16) — gear-loop reviewer approved
    - `loop-changes-requested` — purple (#d4c5f9) — Changes requested by reviewer
-   - `needs-human-review` — blue (#bfd4f2) — Escalated, human decision required
+   - `loop-needs-human-review` — blue (#bfd4f2) — Escalated, human decision required
 5. Verify: `gh project item-list <PROJECT_ID> --limit 1` should not error.
-   `gh label list` should show all five labels.
+   `gh label list` should show all eight labels.
 ```
 </details>
 
@@ -79,7 +76,7 @@ Set up a GitHub Project board for this repository.
 <summary>opencode</summary>
 
 ```text
-Set up gear-loop from https://github.com/YOUR_ORG/gear-loop.
+Set up gear-loop from https://github.com/gearsandcode/gear-loop.
 
 1. Copy these files into this repo:
    skills/gear-spec/SKILL.md   → .agents/skills/gear-spec/SKILL.md
@@ -87,27 +84,23 @@ Set up gear-loop from https://github.com/YOUR_ORG/gear-loop.
    skills/gear-review/SKILL.md → .agents/skills/gear-review/SKILL.md
 
 2. Confirm your GitHub Projects setup. The skills expect:
-   - A project board (type "Project" or "Roadmap") with a column named `agent-ready`
-     and a column named `In Progress` (or the equivalent column names you configured).
+   - A project board. The default Status values (Todo, In Progress, Done) are
+     enough, because labels track the lifecycle.
    - Issues in that board. The skills will create issues and add them to the board.
-   - Labels `agent-ready`, `blocked` on the repo, and
-     `loop-approved`, `loop-changes-requested`, `needs-human-review` on the repo.
+   - Labels `loop-agent-ready`, `loop-blocked` on the repo, and
+     `loop-approved`, `loop-changes-requested`, `loop-needs-human-review` on the repo.
    Do not fail if a label already exists.
 
 3. Check `gh auth status` and `gh repo view` both work. Detect the repository's
    real default branch; do not assume it is main. Confirm the authenticated
    account can push to this repository.
 
-4. Ensure your GitHub Project has at least these columns/states:
-   Backlog, agent-ready, In Progress, Review (optional), Done.
-   The skills use column names to move items.
-
-5. Validate that all three copied SKILL.md files have valid YAML frontmatter.
+4. Validate that all three copied SKILL.md files have valid YAML frontmatter.
    Tell me to restart opencode, then have me
    confirm `/skills` lists gear-spec, gear-build, and gear-review.
 
-6. Smoke test by listing:
-   - open GitHub issues labeled agent-ready but not blocked
+5. Smoke test by listing:
+   - open GitHub issues labeled loop-agent-ready but not loop-blocked
    - the target repo's default branch and required GitHub checks
    - open pull requests and their gear-loop labels
    All reads succeeding and all three skills appearing in `/skills` means the
@@ -119,7 +112,7 @@ Set up gear-loop from https://github.com/YOUR_ORG/gear-loop.
 <summary>Claude Code</summary>
 
 ```text
-Set up gear-loop from https://github.com/YOUR_ORG/gear-loop.
+Set up gear-loop from https://github.com/gearsandcode/gear-loop.
 
 1. Copy these files into this repo:
    skills/gear-spec/SKILL.md   → .claude/skills/gear-spec/SKILL.md
@@ -127,11 +120,11 @@ Set up gear-loop from https://github.com/YOUR_ORG/gear-loop.
    skills/gear-review/SKILL.md → .claude/skills/gear-review/SKILL.md
 
 2. Confirm your GitHub Projects setup. The skills expect:
-   - A project board (type "Project" or "Roadmap") with a column named `agent-ready`
-     and a column named `In Progress` (or the equivalent column names you configured).
+   - A project board. The default Status values (Todo, In Progress, Done) are
+     enough, because labels track the lifecycle.
    - Issues in that board. The skills will create issues and add them to the board.
-   - Labels `agent-ready`, `blocked` on the repo, and
-     `loop-approved`, `loop-changes-requested`, `needs-human-review` on the repo.
+   - Labels `loop-agent-ready`, `loop-blocked` on the repo, and
+     `loop-approved`, `loop-changes-requested`, `loop-needs-human-review` on the repo.
    Do not fail if a label already exists.
 
 3. Check `claude --version` is 2.1.71 or newer.
@@ -140,16 +133,12 @@ Set up gear-loop from https://github.com/YOUR_ORG/gear-loop.
    real default branch; do not assume it is main. Confirm the authenticated
    account can push to this repository.
 
-5. Ensure your GitHub Project has at least these columns/states:
-   Backlog, agent-ready, In Progress, Review (optional), Done.
-   The skills use column names to move items.
-
-6. Validate that all three copied SKILL.md files have valid YAML frontmatter.
+5. Validate that all three copied SKILL.md files have valid YAML frontmatter.
    Tell me to run `/reload-skills` (or restart Claude Code), then have me
    confirm `/skills` lists gear-spec, gear-build, and gear-review.
 
-7. Smoke test by listing:
-   - open GitHub issues labeled agent-ready but not blocked
+6. Smoke test by listing:
+   - open GitHub issues labeled loop-agent-ready but not loop-blocked
    - the target repo's default branch and required GitHub checks
    - open pull requests and their gear-loop labels
    All reads succeeding and all three skills appearing in `/skills` means the
@@ -160,14 +149,14 @@ Set up gear-loop from https://github.com/YOUR_ORG/gear-loop.
 ## Daily rhythm (~15 minutes)
 
 1. Run `/gear-spec` whenever an idea hits you. Read the filed issue; if you
-   approve the exact contract, apply `agent-ready` in the project board. Only a
+   approve the exact contract, apply `loop-agent-ready` to the issue. Only a
    human applies that label.
 2. Start `/loop /gear-build`. If you want reviews to happen continuously, run
    `/loop /gear-review` in a second session.
 3. Merge only PRs that are `loop-approved`, conflict-free, and green on all
-   required checks. A `needs-human-review` PR requires you to read and resolve
+   required checks. A `loop-needs-human-review` PR requires you to read and resolve
    the reason for escalation before merging.
-4. Answer concrete questions on `blocked` issues, then remove the `blocked`
+4. Answer concrete questions on `loop-blocked` issues, then remove the `loop-blocked`
    label so a future build pass can resume them.
 
 Run only one builder loop per repository. Use separate clean worktrees if you
@@ -246,7 +235,7 @@ without replacing either one.
 
 | Channel | Event | Human action | Durable result |
 | --- | --- | --- | --- |
-| `#notifs-blocked` | A builder blocks an issue with one concrete question | Reply in the message thread | Copy the answer to the issue comment, remove `blocked`, and return the item to the queue |
+| `#notifs-blocked` | A builder blocks an issue with one concrete question | Reply in the message thread | Copy the answer to the issue comment, remove `loop-blocked`, and return the item to the queue |
 | `#notifs-merge-ready` | A PR is `loop-approved`, CI-green, conflict-free, and still at the reviewed SHA | Review the preview/test steps and react with 🚀 | Re-read the PR from GitHub, then squash-merge only if every gate is still true |
 | `#notifs-digest` | A scheduled daily snapshot summarizes merges, approvals, blockers, and queue depth | Use it to choose the day's founder actions | Claim one durable post per date so retries cannot create duplicate digests |
 | `#notifs-alerts` | The watchdog detects an unhealthy pipeline | Investigate the named condition | Post once when opened and once when resolved; stay quiet while unchanged |
@@ -289,7 +278,7 @@ A conservative policy has three lanes:
   explicit override label and a global kill switch. Never infer safety merely
   from a small diff.
 
-Keep a `needs-human-review` label for sensitive paths and a
+Keep a `loop-needs-human-review` label for sensitive paths and a
 `safe-auto-merge` label for deliberate exceptions. A PR that changes after
 approval must earn approval again.
 
@@ -325,8 +314,8 @@ Two read-mostly skills remove a surprising amount of founder overhead:
   and GitHub state, proposes a small daily packet, and files or promotes only
   the exact issues a founder approves in that session. It plans; it never
   starts builders.
-- A **status inspector** reads open PRs and the `agent-ready`, `spec-drafted`,
-  `needs-spec`, and `blocked` queues, then returns an ordered list of what the
+- A **status inspector** reads open PRs and the `loop-agent-ready`, `loop-spec-drafted`,
+  `needs-spec`, and `loop-blocked` queues, then returns an ordered list of what the
   founder must merge, approve, or answer. It never mutates either system.
 
 The separation is important: planning decides what enters the factory;
@@ -389,12 +378,12 @@ should never silently rewrite the instructions that govern them.
 ### 10. Next experiment: approve specs from Slack
 
 This is the next logical control-plane extension, but it is not part of the
-public starter. Treat `spec-drafted && !agent-ready` as "awaiting approval"
+public starter. Treat `loop-spec-drafted && !loop-agent-ready` as "awaiting approval"
 and post a versioned spec summary to a Slack review inbox. A founder can either
 approve during the `/gear-spec` session or defer the decision and approve the
 unchanged issue later with a Slack reaction.
 
-Before applying `agent-ready`, re-read the GitHub issue and confirm its version
+Before applying `loop-agent-ready`, re-read the GitHub issue and confirm its version
 matches the Slack message. If the spec changed, supersede the old message and
 require a new approval. Start with approval-only reactions; a full
 changes-request conversation is a separate workflow.

@@ -28,38 +28,26 @@ Issue lifecycle is tracked by **labels**, not project columns.
 
 Issue and PR lifecycle is tracked by labels, not project columns:
 
-- **spec-drafted** — issue filed, waiting user approval
-- **agent-ready** — user approved; builder agent may claim it
-- **in-progress** — agent is building it
-- **review** — PR opened, waiting review
-- **blocked** — waiting on a human decision
+- **loop-spec-drafted** — issue filed, waiting user approval
+- **loop-agent-ready** — user approved; builder agent may claim it
+- **loop-in-progress** — agent is building it
+- **loop-review** — PR opened, waiting review
+- **loop-blocked** — waiting on a human decision
 - **bug** — something isn't working
 - **feature** — new feature or enhancement
 - **loop-approved** — gear-loop reviewer approved
 - **loop-changes-requested** — changes requested by gear-loop reviewer
-- **needs-human-review** — escalated; human decision required
+- **loop-needs-human-review** — escalated; human decision required
 
 ```bash
-gh label create spec-drafted --color "58A6FF" --description "Issue drafted, waiting user approval" || true
-gh label create agent-ready --color "52FF5A" --description "Agent can work on this" || true
-gh label create in-progress --color "0E8A16" --description "Agent is building it" || true
-gh label create review --color "B60205" --description "Ready for PR review" || true
-gh label create blocked --color "FF5733" --description "Blocked by external dependency" || true
+gh label create loop-spec-drafted --color "58A6FF" --description "Issue drafted, waiting user approval" || true
+gh label create loop-agent-ready --color "52FF5A" --description "Agent can work on this" || true
+gh label create loop-in-progress --color "0E8A16" --description "Agent is building it" || true
+gh label create loop-review --color "B60205" --description "Ready for PR review" || true
+gh label create loop-blocked --color "FF5733" --description "Blocked by external dependency" || true
 gh label create loop-approved --color "0e8a16" --description "gear-loop reviewer approved" || true
 gh label create loop-changes-requested --color "d4c5f9" --description "Changes requested by gear-loop reviewer" || true
-gh label create needs-human-review --color "bfd4f2" --description "Escalated — human decision required" || true
-```
-
-The `|| true` suppresses errors if labels already exist.
-
-Gear-loop uses these labels on issues and PRs:
-
-```bash
-gh label create agent-ready --color "787878" --description "Ready for agent to build" || true
-gh label create blocked --color "d73a4a" --description "Blocked — agent cannot proceed" || true
-gh label create loop-approved --color "0e8a16" --description "gear-loop reviewer approved" || true
-gh label create loop-changes-requested --color "d4c5f9" --description "Changes requested by gear-loop reviewer" || true
-gh label create needs-human-review --color "bfd4f2" --description "Escalated — human decision required" || true
+gh label create loop-needs-human-review --color "bfd4f2" --description "Escalated — human decision required" || true
 ```
 
 The `|| true` suppresses errors if labels already exist.
@@ -74,30 +62,30 @@ gh label list
 gh project item-list <PROJECT_ID> --limit 5
 
 # Create a test issue and verify it appears in the project
-gh issue create --title "gear-loop test" --label "spec-drafted" --body "Test"
+gh issue create --title "gear-loop test" --label "loop-spec-drafted" --body "Test"
 gh project item-add <PROJECT_ID> --id <ISSUE_NUMBER>
 ```
 
 ## How the skills use labels (not columns)
 
 ### gear-spec
-Creates a GitHub issue and applies the `spec-drafted` label. After user
-approval, applies `agent-ready` and removes `spec-drafted`. Optionally adds
-the issue to the project board for visibility.
+Creates a GitHub issue, applies the `loop-spec-drafted` label, and adds the issue to
+the project board for visibility. It never applies `loop-agent-ready`. The user
+applies that label after a final read of the issue, and that is the approval.
 
 ### gear-build
-Finds `agent-ready` issues via `gh issue list --label agent-ready --label ~blocked`.
-Claims an issue by assigning it and adding the `in-progress` label. When the PR
-is opened, adds the `review` label and removes `agent-ready` and `in-progress`.
+Finds `loop-agent-ready` issues via `gh issue list --label loop-agent-ready --label ~loop-blocked`.
+Claims an issue by assigning it and adding the `loop-in-progress` label. When the PR
+is opened, adds the `loop-review` label and removes `loop-agent-ready` and `loop-in-progress`.
 
 ### gear-review
 Reviews open PRs and sets `loop-approved`, `loop-changes-requested`, or
-`needs-human-review` labels on the PR.
+`loop-needs-human-review` labels on the PR.
 
 ## Troubleshooting
 
-### "No agent-ready issues found" in builder
-- Check `gh issue list --label agent-ready --label ~blocked` returns issues.
+### "No loop-agent-ready issues found" in builder
+- Check `gh issue list --label loop-agent-ready --label ~loop-blocked` returns issues.
 
 ### Skills cannot manage labels
 - Ensure your `GH_TOKEN` has `repo` scope. Run `gh auth status` to verify.
@@ -112,7 +100,7 @@ The `gh project field-create` command creates a **new field**, not a new state
 within the existing Status field. The GitHub CLI currently has no way to add
 options to the pre-existing Status single-select field. **Workaround:** use
 GitHub **labels** for lifecycle states instead of project columns. The skills
-use `agent-ready`, `in-progress`, `review`, `blocked` etc. as labels, and the
+use `loop-agent-ready`, `loop-in-progress`, `loop-review`, `loop-blocked` etc. as labels, and the
 project Status field stays at its defaults (Todo, In Progress, Done).
 
 ### GraphQL mutations for single-select options don't work with user tokens

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gear-loop: agents build and review, you approve and merge</title>
+<meta name="description" content="Three skills for Claude Code and opencode that turn an idea into a GitHub issue, build it and review it. The skills never merge.">
+<link rel="canonical" href="https://gearsandcode.github.io/gear-loop/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gearsandcode.github.io/gear-loop/">
+<meta property="og:title" content="gear-loop">
+<meta property="og:description" content="Agents build and review. You approve and merge.">
+<meta property="og:image" content="https://gearsandcode.github.io/gear-loop/link-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The gear-loop track: gear-spec, a barrier where you approve, gear-build and gear-review in a loop, and a barrier where you merge.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass+Mono:wght@500&family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#1c1d1f);--ink:light-dark(#141414,#f3f1ea);--soft:light-dark(#4a4a46,#c2c0b8);--rule:light-dark(#141414,#6d6c67);
+  --field:light-dark(#ffd21f,#2b2c2f);--track:light-dark(#141414,#f3f1ea);--ticket:light-dark(#fff,#ffd21f);
+  --stop:light-dark(#c41c0d,#a3190d);--bar:light-dark(#d3200f,#f0402c);--focus:light-dark(#0b3fd1,#9dbbff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Overpass,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,4.6vw,56px);font-weight:800;letter-spacing:-.02em}
+h1 span{display:block;text-wrap:balance}
+h2{font-size:clamp(29px,3.6vw,42px);font-weight:800;letter-spacing:-.015em;max-width:20em}
+h3{font-size:22px;font-weight:800}
+p{margin:0;max-width:62ch}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:2px}
+a:hover{text-decoration-thickness:4px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+code,pre{font-family:"Overpass Mono",ui-monospace,Menlo,monospace;font-size:.92em}
+code{overflow-wrap:anywhere}.k{white-space:nowrap}
+.skip{position:absolute;left:16px;top:-80px;background:var(--ink);color:var(--bg);padding:12px 16px;z-index:2}
+.skip:focus{top:12px}
+.band{padding-block:clamp(44px,6vw,84px);padding-inline:max(16px,5vw,calc(50vw - 600px))}
+.lead{font-size:clamp(18px,1.6vw,20px)}
+.field{background:var(--field)}
+
+.band.top{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center;padding-block:14px}
+.top strong{font-size:22px;font-weight:800;margin-right:auto}
+.top a{padding-block:10px;font-weight:600}
+.band.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,64px);align-items:center;padding-block:clamp(12px,2vw,28px) clamp(36px,5vw,64px)}
+.hero>div{display:grid;gap:22px}
+.act{display:flex;flex-wrap:wrap;gap:12px}
+.act a,button{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;border:2px solid var(--ink);font:600 17px/1.2 Overpass,sans-serif;text-decoration:none;color:var(--ink);background:none;cursor:pointer}
+.act a:first-child,button{background:var(--ink);color:var(--field)}
+.act a:hover,button:hover{text-decoration:underline}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.map{overflow:clip}
+.rail{fill:none;stroke:var(--track);stroke-width:18}
+.stn{fill:var(--field);stroke:var(--track);stroke-width:9}
+svg text{fill:var(--ink);font-family:Overpass,"Trebuchet MS",sans-serif;font-size:25px}
+svg .n{font-size:30px;font-weight:800}
+.m{text-anchor:middle}
+.tick{offset-path:path("M-40 90H470A90 90 0 0 1 560 180V330A100 100 0 0 1 460 430H180A100 100 0 0 1 180 230H460A100 100 0 0 1 560 330A100 100 0 0 1 460 430H135A75 75 0 0 0 135 580H250");offset-distance:100%;offset-rotate:auto}
+.arm{transform-origin:400px 142px}
+@media(prefers-reduced-motion:no-preference){
+  .tick{animation:run 4.8s cubic-bezier(.4,0,.4,1) both}
+  .arm{animation:lift 4.8s ease-in-out both}
+}
+@keyframes run{0%{offset-distance:0%}16%,32%{offset-distance:13.4%}100%{offset-distance:100%}}
+@keyframes lift{0%,22%{transform:none}31%,42%{transform:rotate(80deg)}52%,100%{transform:none}}
+
+.pairs{display:grid;margin-top:36px;border-top:3px solid var(--rule)}
+.pairs>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 48px;padding-block:22px;border-bottom:1px solid var(--rule)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px clamp(24px,3vw,48px);margin:40px 0 0;padding:0;list-style:none}
+.steps li{display:grid;gap:14px;align-content:start;border-top:18px solid var(--track);padding-top:26px;position:relative}
+.steps li::before{content:"";position:absolute;top:-28px;left:22px;box-sizing:border-box;width:38px;height:38px;border-radius:50%;background:var(--bg);border:9px solid var(--track)}
+.steps ul{margin:0;padding-left:1.1em}
+.steps li li{display:list-item;border:0;padding:3px 0}
+.steps li li::before{content:none}
+.back{margin-top:36px;font-size:20px;font-weight:600}
+
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:32px 0 0;padding:0;list-style:none;border-block:3px solid var(--ink)}
+.slots li{padding:22px 22px 26px;display:grid;gap:8px;align-content:start}
+.slots li:first-child{padding-left:0}
+.slots li+li{border-left:1px solid var(--ink)}
+
+.stop{background:var(--stop);color:#fff;--focus:#fff}
+.stripe{height:26px;background:repeating-linear-gradient(115deg,#fff 0 44px,var(--stop) 44px 88px)}
+.gates{display:grid;grid-template-columns:1fr 1fr;gap:28px 64px;margin-top:36px}
+.gates>div{display:grid;gap:10px;align-content:start}
+.gates h3{font-size:clamp(26px,2.8vw,34px)}
+dl{margin:44px 0 0;border-top:3px solid #fff}
+dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:4px 48px;padding-block:16px;border-bottom:1px solid #ffffff80}
+dt{font-weight:800;font-size:19px}dd{margin:0;max-width:66ch}
+
+.inst{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:40px clamp(32px,5vw,80px);margin-top:36px}
+.inst ol{margin:0;padding:0;list-style:none;display:grid;gap:30px}
+.inst ol li{display:grid;gap:10px}
+.cmd{display:flex;background:#141414;color:#fff}
+.cmd pre{flex:1;margin:0;padding:15px 18px;overflow-x:auto}
+.cmd button{border:0;background:#3a3a38;color:#fff;min-width:92px;justify-content:center;flex:none;--focus:#9dbbff}
+.need ul{margin:12px 0 26px;padding-left:1.1em;display:grid;gap:8px}
+footer{display:grid;gap:14px}
+footer nav{display:flex;flex-wrap:wrap;gap:0 26px}
+footer nav a{padding-block:10px;font-weight:600}
+@media(max-width:860px){
+  .band.hero,.steps,.gates,.inst{grid-template-columns:minmax(0,1fr)}
+  .band.hero{gap:28px}
+  .map{max-width:560px}
+  .slots{grid-template-columns:1fr 1fr}
+  .slots li:nth-child(3){border-left:0;padding-left:0}.slots li:nth-child(n+3){border-top:1px solid var(--ink)}
+}
+@media(max-width:560px){
+  .cmd{flex-direction:column}.cmd button{min-height:48px}.band.top{gap:0 16px;font-size:16px}.top strong{width:100%}
+  .pairs>div,dl div,.slots{grid-template-columns:minmax(0,1fr)}
+  .slots li,.slots li:first-child{padding-inline:0}.slots li+li{border-left:0;border-top:1px solid var(--ink)}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="field">
+<header class="band top">
+  <strong>gear-loop</strong>
+  <a href="#how">How it works</a><a href="#decide">Decisions</a><a href="#install">Install</a><a href="https://github.com/gearsandcode/gear-loop">GitHub</a>
+</header>
+</div>
+<main id="main" tabindex="-1">
+<div class="field"><section class="band hero">
+  <div>
+    <h1><span>Agents build and review.</span> <span>You approve and merge.</span></h1>
+    <p class="lead">gear-loop is three skills for Claude Code and opencode. They turn a rough idea into a GitHub issue, build it as a pull request and review the result. The skills never merge.</p>
+    <div class="act"><a href="#install">Install gear-loop</a><a href="https://github.com/gearsandcode/gear-loop">View on GitHub</a></div>
+  </div>
+  <div class="map">
+  <svg viewBox="0 0 640 652" role="img" aria-labelledby="mt md">
+    <title id="mt">The gear-loop track</title>
+    <desc id="md">An idea goes to gear-spec, which writes an issue. It stops at a barrier until you approve it. gear-build opens a pull request and gear-review posts a verdict. Requested changes go round the loop to gear-build again. The pull request then stops at a second barrier until you merge it.</desc>
+    <path class="rail" d="M-40 90H470A90 90 0 0 1 560 180V330"/>
+    <path class="rail" d="M180 230H460A100 100 0 0 1 460 430H180A100 100 0 0 1 180 230Z"/>
+    <path class="rail" d="M180 430H135A75 75 0 0 0 135 580H700"/>
+    <circle class="stn" cx="110" cy="90" r="19"/><circle class="stn" cx="430" cy="430" r="19"/><circle class="stn" cx="215" cy="430" r="19"/>
+    <text class="n" x="30" y="50">gear-spec</text><text x="30" y="142">writes the issue</text>
+    <text class="n" x="424" y="50">You approve</text>
+    <text class="m" x="320" y="284">Changes needed?</text><text class="m" x="320" y="314">Go round again.</text>
+    <text class="n m" x="430" y="392">gear-build</text><text class="m" x="430" y="482">opens a pull request</text>
+    <text class="n m" x="215" y="392">gear-review</text><text class="m" x="205" y="482">posts a verdict</text>
+    <text class="n" x="334" y="556">You merge</text>
+    <g class="tick"><rect x="-27" y="-18" width="54" height="36" fill="var(--ticket)" stroke="#141414" stroke-width="5"/><path d="M-15 -5H15M-15 6H5" stroke="#141414" stroke-width="5"/></g>
+    <g class="arm"><g id="b"><rect x="391" y="34" width="18" height="108" fill="#fff"/><path d="M391 52l18-18v22l-18 18zM391 96l18-18v22l-18 18zM391 140l18-18v20h-18z" fill="var(--bar)"/><rect x="391" y="34" width="18" height="108" fill="none" stroke="#141414" stroke-width="3"/><circle cx="400" cy="142" r="13" fill="#141414" stroke="#fff" stroke-width="3"/></g></g>
+    <use href="#b" x="-92" y="490"/>
+  </svg>
+  </div>
+</section></div>
+
+<section class="band">
+  <h2>A coding agent can build the wrong thing with total confidence</h2>
+  <p class="lead" style="margin-top:18px">Writing code is no longer the slow part. Saying exactly what you want, and checking that you got it, still is. gear-loop puts its effort there.</p>
+  <div class="pairs">
+    <div><h3>A vague request gets filled in with guesses</h3><p>gear-spec reads your code, then interviews you until two engineers would ship the same behavior from the same issue.</p></div>
+    <div><h3>A small task grows into a large change</h3><p>Every issue lists what must not change. The builder and the reviewer both treat that list as binding.</p></div>
+    <div><h3>Nobody can say why a change was made</h3><p>If it isn’t in the GitHub issue, it doesn’t exist. One issue becomes one pull request, with evidence for each criterion.</p></div>
+  </div>
+</section>
+
+<section class="band" id="how" style="padding-top:0">
+  <h2>Three skills pass one issue along</h2>
+  <ol class="steps">
+    <li><h3>gear-spec writes the contract</h3><p>You bring an idea and answer its questions. It files a GitHub issue that holds:</p>
+      <ul><li>the problem</li><li>numbered acceptance criteria</li><li>numbered non-goals</li><li>how to test and verify it</li></ul></li>
+    <li><h3>gear-build does the work</h3><p>It claims one approved issue and builds only what the issue asks for. It runs the project’s checks, then opens a pull request that:</p>
+      <ul><li>links the issue</li><li>shows evidence for each criterion</li><li>confirms each non-goal was left alone</li></ul></li>
+    <li><h3>gear-review checks it</h3><p>It reads the change against the issue and your required GitHub checks. Then it posts one verdict in three parts:</p>
+      <ul><li>must fix before merge</li><li>should fix soon, filed as new issues</li><li>safe to merge, yes or no</li></ul></li>
+  </ol>
+  <p class="back">When something must be fixed, gear-build repairs the pull request and gear-review looks again. After two failed repairs, the pull request goes to a person.</p>
+</section>
+
+<section class="band field" id="example">
+  <h2>One idea, start to finish</h2>
+  <p class="lead" style="margin-top:18px">gear-loop is built with its own skills. This is how it learned to stop repairing a pull request that keeps failing review.</p>
+  <ol class="slots">
+    <li><h3>The idea</h3><p>One line on the roadmap: “When two repair rounds on a pull request have failed, hand it to a person.”</p><p><a href="https://github.com/gearsandcode/gear-loop/issues/79">Read the roadmap item</a></p></li>
+    <li><h3>The issue</h3><p>gear-spec asked eight questions. The answers became seven acceptance criteria and five non-goals, such as “No setting for the limit.”</p><p><a href="https://github.com/gearsandcode/gear-loop/issues/89">Read the issue</a></p></li>
+    <li><h3>The pull request</h3><p>gear-build changed four files and gave evidence for every criterion. It also said what it had not tested.</p><p><a href="https://github.com/gearsandcode/gear-loop/pull/92">Read the pull request</a></p></li>
+    <li><h3>The review</h3><p>gear-review found nothing to fix and the required check passed. The change was merged, and the roadmap item closed.</p><p><a href="https://github.com/gearsandcode/gear-loop/pull/92#issuecomment-8096811536">Read the verdict</a></p></li>
+  </ol>
+</section>
+
+<div class="stripe" aria-hidden="true" style="background-color:#fff"></div>
+<section class="band stop" id="decide">
+  <h2>The work stops where a person should decide</h2>
+  <div class="gates">
+    <div><h3>Before anything is built</h3><p class="lead">You read the issue. If it says what you want, you add the label <code>loop-agent-ready</code>. The skills never add it.</p></div>
+    <div><h3>Before anything is merged</h3><p class="lead">You read the verdict and choose. The label <code>loop-approved</code> is evidence for your decision. It doesn’t give permission to merge.</p></div>
+  </div>
+  <dl>
+    <div><dt>The builder has a question</dt><dd>It asks one specific question on the issue, labels it <code>loop-blocked</code> and moves on to other work until you answer.</dd></div>
+    <div><dt>A choice is hard to undo</dt><dd>For a new package, a framework or a data model, gear-spec compares options and recommends one. You choose, and the reasons are kept in the repository as a decision record.</dd></div>
+    <div><dt>The reviewer can’t settle it</dt><dd>A pull request goes to you as <code>loop-needs-human-review</code> when two repairs have failed, the issue contradicts itself, the change comes from a fork, or the repository has no required checks.</dd></div>
+  </dl>
+</section>
+
+<section class="band field" id="install">
+  <h2>Install it in a GitHub repository</h2>
+  <div class="inst">
+    <ol>
+      <li><h3>Add the skills</h3><p>Run this in your project’s folder and choose your agent.</p><div class="cmd"><pre tabindex="0" aria-label="Install command"><code>npx skills add gearsandcode/gear-loop</code></pre><button type="button" id="copy">Copy</button></div></li>
+      <li><h3>Set up the labels and board</h3><p>Paste the <a href="https://github.com/gearsandcode/gear-loop#2-set-up-the-repository">setup prompt from the README</a> into your agent. It creates what is missing and tells you what is left to do.</p></li>
+      <li><h3>Describe your first idea</h3><p>Run <code class="k">/gear-spec</code> and approve the issue it files. Then run <code class="k">/gear-build</code> and <code class="k">/gear-review</code>, once each or on repeat.</p></li>
+    </ol>
+    <div class="need"><h3>Good to know</h3>
+      <ul><li>The loops act with your own GitHub access.</li><li>They run only while their session or terminal stays open.</li><li>gear-loop uses your repository’s checks. It doesn’t create any.</li></ul>
+      <p>The README lists <a href="https://github.com/gearsandcode/gear-loop#requirements">what you need</a> and the <a href="https://github.com/gearsandcode/gear-loop#install">other ways to install</a>.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <p>gear-loop is based on <a href="https://github.com/finna/Finn-loop">Finn-loop</a> by Alex Finn. The spec, build and review loop, the issue contract and the rule that agents never merge came from there. Both are MIT licensed.</p>
+  <nav aria-label="Project links"><a href="https://github.com/gearsandcode/gear-loop#readme">README</a><a href="https://github.com/gearsandcode/gear-loop/releases">Releases</a><a href="https://github.com/gearsandcode/gear-loop/blob/main/CONTRIBUTING.md">Contributing</a><a href="https://github.com/gearsandcode/gear-loop/blob/main/LICENSE">License</a></nav>
+</footer>
+<script>
+{
+  const b=document.getElementById('copy');
+  b.addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText('npx skills add gearsandcode/gear-loop');b.textContent='Copied'}
+    catch{getSelection().selectAllChildren(document.querySelector('.cmd code'));b.textContent='Selected'}
+    setTimeout(()=>b.textContent='Copy',2000);
+  });
+}
+</script>
+</body>
+</html>

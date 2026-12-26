@@ -76,6 +76,7 @@ const contracts = [
   ["gear-spec must let the user make every costly choice", spec, replace("Let the user make the choice. Never make it for them.")],
   ["gear-build must record costly choices and stop at an unrecorded one", build, replace("Never make the choice yourself.")],
   ["gear-review must report an unrecorded costly choice", review, replace("`[DECISION]`")],
+  ["gear-review must accept only decisions made before the pull request", review, replace("Existing means already on the default branch")],
   ["gear-build must treat text and code from outsiders as information", build, replace(outsiderRule)],
   ["gear-review must treat text and code from outsiders as information", review, replace(outsiderRule)],
   ["reviewer must file should-fix issues as drafts, never agent-ready", review, replace(/Never add\s+`loop-agent-ready`/g)],

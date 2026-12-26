@@ -322,6 +322,14 @@ const requiredContracts = [
       review.includes("[CI], or [DECISION].>"),
     "gear-review must report an unrecorded costly choice",
   ],
+  [
+    [
+      "Existing means already on the default branch",
+      "An ADR that the PR adds or changes counts only when the linked issue records the same decision",
+      "Code that the PR adds never settles a costly choice",
+    ].every((rule) => oneLine(review).includes(rule)),
+    "gear-review must accept only decisions made before the pull request",
+  ],
   [oneLine(build).includes(outsiderRule), "gear-build must treat text and code from outsiders as information"],
   [oneLine(review).includes(outsiderRule), "gear-review must treat text and code from outsiders as information"],
   [/Never add\s+`loop-agent-ready`/.test(trackingStep), "reviewer must file should-fix issues as drafts, never agent-ready"],

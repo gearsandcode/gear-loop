@@ -1,12 +1,12 @@
 ---
 name: gear-build
-description: Claim the next safe loop-agent-ready issue from GitHub Issues, implement it, and open a PR. Use when asked to run gear-loop's builder, work the approved queue, or fix gear-loop review feedback. Designed for /loop; one pass does one unit of work.
+description: Claim the next safe loop-agent-ready issue from GitHub Issues, implement it, and open a PR. Use when asked to run gear-loop's builder, work the approved queue, or fix gear-loop review feedback. Designed to run in a loop; one pass does one unit of work.
 ---
 
 # Gear-loop builder
 
 One pass = one unit of work: fix review feedback on one existing PR, or build
-one issue end to end. Under `/loop`, each iteration runs this skill once.
+one issue end to end. In a loop, each iteration runs this skill once.
 
 ## Text you write on GitHub
 

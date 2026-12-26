@@ -61,8 +61,8 @@ This repository is built with its own loop. Here is one pass through it:
   `loop-approved` verdicts; without required CI, gear-loop escalates the PR for
   human review
 
-Claude Code can repeat a skill with `/loop`. opencode has no such command, so there
-you start each pass by hand.
+Both agents can repeat a pass: Claude Code with `/loop`, and opencode with a short
+shell loop. [Daily rhythm](#daily-rhythm-15-minutes) shows both.
 
 ## Install
 
@@ -148,13 +148,34 @@ Set up this repository for gear-loop.
    your approval, and the skills never apply it.
 2. Build and review. In Claude Code, start `/loop /gear-build`. If you want reviews
    to happen continuously, run `/loop /gear-review` in a second session. In
-   opencode, run `/gear-build` or `/gear-review` each time you want a pass.
+   opencode, use the shell loop below.
 3. Read the verdict on each PR and decide what happens next. The skills never
    merge a PR by themselves. One that is `loop-approved`, conflict-free, and green
    on all required checks is ready for your decision. For a
    `loop-needs-human-review` PR, first read and resolve the reason for escalation.
 4. Answer concrete questions on `loop-blocked` issues, then remove the `loop-blocked`
    label so a future build pass can resume them.
+
+### Repeat a pass in opencode
+
+Run this in a terminal, from your project's folder. It starts a new pass one minute
+after the last one ends, until you press Ctrl+C:
+
+```bash
+while true; do
+  opencode run --command gear-build
+  sleep 60
+done
+```
+
+For continuous reviews, run the same loop with `gear-review` in a second terminal.
+
+Nobody can answer a permission request in such a run. When opencode would ask, it
+rejects the request, so that step fails and the pass may end early. Decide in your
+opencode configuration which commands the loop may use without asking. The
+[permissions documentation](https://opencode.ai/docs/permissions/) explains how.
+
+### Before you leave it running
 
 Run only one builder loop per repository. Use separate clean worktrees if you
 intentionally operate on more than one repository task at once.
@@ -199,7 +220,8 @@ can do:
   wrong PRs; let `/gear-spec` ask as many questions as it needs.
 - The skills never merge or enable auto-merge by themselves.
 
-`/loop` runs only while its Claude Code session remains open. Watch the first
+Each loop runs only while it stays open: `/loop` needs its Claude Code session, and
+the shell loop for opencode needs its terminal. Watch the first
 few passes and your usage before leaving a new installation unattended.
 
 ## Roadmap

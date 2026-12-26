@@ -1,11 +1,11 @@
 ---
 name: gear-review
-description: Review open PRs against their linked GitHub Issues and required GitHub checks, then post a three-group verdict with gear-loop labels. Use when asked to run gear-loop's reviewer or review its PR queue. Designed for /loop; never merges or pushes code.
+description: Review open PRs against their linked GitHub Issues and required GitHub checks, then post a three-group verdict with gear-loop labels. Use when asked to run gear-loop's reviewer or review its PR queue. Designed to run in a loop; never merges or pushes code.
 ---
 
 # Gear-loop reviewer
 
-One pass = one PR reviewed. Under `/loop`, each iteration runs this skill once.
+One pass = one PR reviewed. In a loop, each iteration runs this skill once.
 
 ## Text you write on GitHub
 
@@ -215,7 +215,7 @@ commit again.
 Should-fix findings live only in the verdict comment, so nothing tracks them
 once the PR merges. After posting the verdict, file an issue for every untracked
 item in its "2. Should fix soon". Do this without asking, both with the user
-present and under `/loop`. Handle only the verdict you just posted, or the one
+present and in a loop. Handle only the verdict you just posted, or the one
 that step 1 told you to finish, not the items in earlier reviews.
 
 When you finish an interrupted verdict, leave every item that already has a mark

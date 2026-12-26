@@ -5,13 +5,14 @@ into a small, human-gated AI software factory. It is based on
 [Finn-loop](https://github.com/finna/Finn-loop) by Alex Finn.
 
 ```mermaid
-flowchart LR
+%%{init: {"flowchart": {"rankSpacing": 30, "wrappingWidth": 300}}}%%
+flowchart TB
   idea(["Your idea"]) --> spec["gear-spec interviews you<br/>and files an issue"]
-  spec --> approve{"You approve<br/>the issue"}
+  spec --> approve{{"You approve<br/>the issue"}}
   approve -->|loop-agent-ready| build["gear-build opens<br/>a pull request"]
   build --> review["gear-review checks it<br/>and posts a verdict"]
   review -->|loop-changes-requested| build
-  review -->|loop-approved| merge{"You decide<br/>and merge"}
+  review -->|loop-approved| merge{{"You decide<br/>and merge"}}
   review -->|loop-needs-human-review| merge
 ```
 

@@ -83,6 +83,11 @@ To skip the questions, name the agent and add `-y`:
 | Project folder | `.claude/skills` | `.agents/skills` |
 | Load the skills | Run `/reload-skills` or restart | Restart |
 
+Installing for one project adds the project folder from the table and a
+`skills-lock.json` file to your repository. Get both onto the default branch before
+your first `/gear-build` pass, because gear-build stops when the working tree has
+uncommitted files. Installing for every project adds no files to the repository.
+
 To update the skills later, run this in the project, or add `-g` if you installed
 them for every project:
 
@@ -130,14 +135,17 @@ Set up this repository for gear-loop.
 5. Tell me the repository's default branch (do not assume it is main), its required
    GitHub checks, the open issues labeled loop-agent-ready but not loop-blocked, and
    the open pull requests with their gear-loop labels.
-6. Tell me what is missing, then how to run my first spec.
+6. Run `git status --porcelain`. If it lists files, name them and ask me before you
+   commit anything. gear-build needs a clean working tree, and the skill files must be
+   on the default branch if they were installed for this project only.
+7. Tell me what is missing, then how to run my first spec.
 ```
 
 ## Daily rhythm (~15 minutes)
 
 1. Run `/gear-spec` whenever an idea hits you. Read the filed issue; if you
-   approve the exact contract, apply `loop-agent-ready` to the issue. Only a
-   human applies that label.
+   approve the exact contract, apply `loop-agent-ready` to the issue. That label is
+   your approval, and the skills never apply it.
 2. Build and review. In Claude Code, start `/loop /gear-build`. If you want reviews
    to happen continuously, run `/loop /gear-review` in a second session. In
    opencode, run `/gear-build` or `/gear-review` each time you want a pass.

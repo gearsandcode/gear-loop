@@ -253,15 +253,25 @@ continuous reviews, run the same loop with `gear-review` in a second terminal.
 | --- | --- | --- |
 | opencode | `opencode run "@gear-build"` | Rejected |
 | Codex CLI | `codex exec --approve-for-me '$gear-build'` | Sent to an automatic reviewer |
-| GitHub Copilot CLI | `copilot -p '/gear-build' --no-ask-user --allow-tool='shell(git:*), shell(gh:*)'` | Denied, unless `--allow-tool` covers it |
+| GitHub Copilot CLI | `copilot -p '/gear-build' --no-ask-user --allow-tool='shell(git:*), shell(gh:*), write'` | Denied, unless `--allow-tool` covers it |
 | Grok Build | `grok -p '/gear-build' --permission-mode dontAsk`, with `--allow` rules | Denied, unless `--allow` covers it |
 | Antigravity CLI | `agy -p '/gear-build'` | Blocked, and the run still reports success |
 
 The commands for [untested agents](#supported-agents) come from their documentation.
 Nobody has run gear-loop with them yet.
 
-When a request is refused, that step fails and the pass may end early. Decide in your
-agent's configuration which commands the loop may use without asking:
+When a request is refused, that step fails and the pass may end early. In every agent, a
+build pass needs permission to:
+
+- use `git` and `gh`
+- edit files
+- run your project's own checks, such as its tests
+
+The checks differ for each project, so the commands in the table do not allow them. Add
+yours to the command or to your agent's configuration. For Copilot in a project that
+uses npm, for example, add `shell(npm:*)` to the list in `--allow-tool`.
+
+Each agent has its own way to allow commands without asking:
 
 - **opencode:** versions 1 and 2 use different formats, and `opencode --version` shows
   which one you have. Follow the permissions page for

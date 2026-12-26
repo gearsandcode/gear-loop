@@ -47,6 +47,10 @@ public interface. Updating a package that the project already uses is not one. N
 is a choice that an existing decision record (ADR) or the existing code already
 settles. Only the user makes a costly choice.
 
+Existing means already on the default branch, so look there and not in the PR. An ADR
+that the PR adds or changes counts only when the linked issue records the same
+decision. Code that the PR adds never settles a costly choice.
+
 ## 1. Find a PR needing review
 
 ```bash
@@ -132,8 +136,8 @@ Every must-fix code finding starts with one of:
 - `[SECURITY]`: a severe security issue blocks shipping
 - `[CI]`: a required GitHub check failed
 - `[DECISION]`: the PR makes a costly choice that neither the linked issue nor an
-  existing ADR records, or an ADR that the issue requires is missing or contradicts
-  the issue
+  existing ADR records and existing code does not settle, or an ADR that the issue
+  requires is missing or contradicts the issue
 
 Non-goals are binding. If fixing a finding would require behavior excluded by
 an `NG-N`, do not prescribe code. Record

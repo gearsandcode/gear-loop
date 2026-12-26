@@ -48,6 +48,9 @@ public interface. Updating a package that the project already uses is not one. N
 is a choice that an existing decision record (ADR) or the existing code already
 settles. Only the user makes a costly choice.
 
+Existing means already on the default branch. An ADR or code that you add or change
+never settles a costly choice.
+
 ## 0. Preflight
 
 Before changing GitHub Issues, labels, branches, or files:
@@ -194,9 +197,10 @@ Before building, verify the issue meets the spec skill's requirements:
    have known (framework, library, architecture), comment this on the issue.
 
 A costly choice does not fail checks 4 and 5. If the issue's `## Decisions` section or
-the repository records it, accept it. If the build needs a costly choice that neither
-of them records, go to step 8. Never make the choice yourself. This also applies when
-you find it later, while you build.
+the repository records it, accept it. In the repository, count only ADRs and code that
+are already on the default branch, never your own changes. If the build needs a costly
+choice that neither of them records, go to step 8. Never make the choice yourself. This
+also applies when you find it later, while you build.
 
 If any check fails, leave one comment on the issue that covers every failure, with
 the AC/NG IDs involved. Say in it that the issue returns to the queue when a

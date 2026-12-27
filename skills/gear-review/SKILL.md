@@ -1,6 +1,6 @@
 ---
 name: gear-review
-description: Review open PRs against their linked GitHub Issues and required GitHub checks, then post a three-group verdict with gear-loop labels. Use when asked to run gear-loop's reviewer or review its PR queue. Designed to run in a loop; never merges or pushes code.
+description: Review open PRs against their linked GitHub Issues and GitHub checks, then post a three-group verdict with gear-loop labels. Use when asked to run gear-loop's reviewer or review its PR queue. Designed to run in a loop; never merges or pushes code.
 ---
 
 # Gear-loop reviewer
@@ -136,7 +136,8 @@ Every must-fix code finding starts with one of:
 - `[AC-N]`: the PR does not satisfy that acceptance criterion
 - `[DEFECT]`: the implementation is broken while staying inside scope
 - `[SECURITY]`: a severe security issue blocks shipping
-- `[CI]`: a required GitHub check failed
+- `[CI]`: a required GitHub check failed, or a workflow check failed in a repository
+  with no required checks
 - `[DECISION]`: the PR makes a costly choice that neither the linked issue nor an
   existing ADR records and existing code does not settle, or an ADR that the issue
   requires is missing or contradicts the issue

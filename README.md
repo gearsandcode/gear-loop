@@ -27,9 +27,9 @@ auto-merge by themselves**.
   `loop-agent-ready` issue, implements only its contract, verifies it, and opens a
   PR.
 - [`skills/gear-review`](skills/gear-review/SKILL.md): reviews open PRs against
-  their linked issue and required GitHub checks, then posts a three-group
-  verdict. It files each untracked should-fix finding automatically as a
-  `loop-spec-drafted` issue.
+  their linked issue and your GitHub checks (the required ones, or the workflow
+  checks when none are required), then posts a three-group verdict. It files
+  each untracked should-fix finding automatically as a `loop-spec-drafted` issue.
 
 The `gear-` prefix avoids collisions with commands bundled with your agent and with
 generic personal skills such as `/review` or `/build`.
@@ -297,8 +297,9 @@ intentionally operate on more than one repository task at once.
 
 `loop-approved` means the reviewer found no must-fix issue against the GitHub
 Issue contract, all required GitHub checks passed, and the PR was not
-conflicting at the reviewed commit. The label is evidence for a decision. The
-skills do not treat it as permission to merge.
+conflicting at the reviewed commit. When the repository has no required checks, it
+means that every workflow check that ran on that commit passed instead. The label is
+evidence for a decision. The skills do not treat it as permission to merge.
 
 gear-loop does not create CI for the target project. The target repository owns
 its build, test, security, and deployment checks.

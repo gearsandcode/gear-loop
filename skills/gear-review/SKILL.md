@@ -1,6 +1,6 @@
 ---
 name: gear-review
-description: Review open PRs against their linked GitHub Issues and required GitHub checks, then post a three-group verdict with gear-loop labels. Use when asked to run gear-loop's reviewer or review its PR queue. Designed to run in a loop; never merges or pushes code.
+description: Review open PRs against their linked GitHub Issues and GitHub checks, then post a three-group verdict with gear-loop labels. Use when asked to run gear-loop's reviewer or review its PR queue. Designed to run in a loop; never merges or pushes code.
 ---
 
 # Gear-loop reviewer
@@ -80,8 +80,8 @@ already covers the commit, so use the first case that applies:
 1. **The earlier pass stopped before labeling.** This applies when both of these
    are true:
    - The PR does not have the label that the posted verdict calls for under step
-     4: `loop-needs-human-review` for a scope conflict, required checks that are
-     not configured, a PR from a fork, or the third or a later failed review in a
+     4: `loop-needs-human-review` for a scope conflict, no checks of any kind on
+     the head commit, a PR from a fork, or the third or a later failed review in a
      row, otherwise `loop-changes-requested` for any must-fix finding, otherwise
      `loop-approved`. To find how many failed reviews in a row there are, use the
      count in step 4. The posted verdict is the last one in it.
@@ -136,7 +136,8 @@ Every must-fix code finding starts with one of:
 - `[AC-N]`: the PR does not satisfy that acceptance criterion
 - `[DEFECT]`: the implementation is broken while staying inside scope
 - `[SECURITY]`: a severe security issue blocks shipping
-- `[CI]`: a required GitHub check failed
+- `[CI]`: a required GitHub check failed, or a workflow check failed in a repository
+  with no required checks
 - `[DECISION]`: the PR makes a costly choice that neither the linked issue nor an
   existing ADR records and existing code does not settle, or an ADR that the issue
   requires is missing or contradicts the issue
@@ -171,9 +172,13 @@ reader never sees "not configured" when checks did run.
 - If the repository has no required checks, the workflow checks are the
   evidence: pending workflow checks mean the PR is waiting, and failed ones are
   `[CI]` must-fix findings.
-- If the repository has no required checks, mark the PR for human escalation
-  even when every workflow check passed, and do not apply `loop-approved`.
-  gear-loop does not treat checks GitHub does not enforce as a merge gate.
+- If the repository has no required checks, the workflow checks are the merge
+  gate. A private repository on GitHub Free cannot have required checks, so this
+  is a normal setup, not a reason to escalate: when every workflow check passed
+  and there is no must-fix finding, the verdict is `loop-approved`.
+- If the repository has no required checks and no workflow check ran on the head
+  commit, there is no CI evidence. Mark the PR for human escalation and do not
+  apply `loop-approved`.
 
 Review the exact `headRefOid` used for this evidence. Re-fetch it immediately
 before posting. If it changed, discard the review and start again on a future
@@ -239,6 +244,7 @@ Mergeability: clean | conflicting
 ## 3. Safe to merge
 
 <Yes: automated review evidence is complete. OR No: reasons why a human decision is required.>
+<With no required checks, a Yes adds: "The repository has no required checks, so the N workflow checks, all passed, are the merge gate.">
 ```
 
 Then set labels based on the verdict, checking existing labels before removing
@@ -254,7 +260,7 @@ them so an absent label does not fail the command:
   `loop-changes-requested`. Still list every must-fix finding. Set "Safe to merge" to
   `No: human decision required, because two repair rounds failed.` and link to the
   earlier failed reviews in this count.
-- Scope conflict, no required CI, or a PR from a fork: add
+- Scope conflict, no checks of any kind on the head commit, or a PR from a fork: add
   `loop-needs-human-review`; remove both `loop-approved` and
   `loop-changes-requested`; set "Safe to merge" to
   `No: human decision required.` Never add `loop-approved` to a PR from a fork.

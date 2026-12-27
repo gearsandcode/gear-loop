@@ -27,9 +27,9 @@ auto-merge by themselves**.
   `loop-agent-ready` issue, implements only its contract, verifies it, and opens a
   PR.
 - [`skills/gear-review`](skills/gear-review/SKILL.md): reviews open PRs against
-  their linked issue and required GitHub checks, then posts a three-group
-  verdict. It files each untracked should-fix finding automatically as a
-  `loop-spec-drafted` issue.
+  their linked issue and your GitHub checks (the required ones, or the workflow
+  checks when none are required), then posts a three-group verdict. It files
+  each untracked should-fix finding automatically as a `loop-spec-drafted` issue.
 
 The `gear-` prefix avoids collisions with commands bundled with your agent and with
 generic personal skills such as `/review` or `/build`.
@@ -74,8 +74,10 @@ agent's own form. In Codex CLI, for example, `/gear-spec` is `$gear-spec`.
   enabled for the repository
 - The GitHub CLI (`gh`), signed in with write access to the repository and the
   `project` scope
-- At least one required GitHub status check if you want fully automated
-  `loop-approved` verdicts; without required CI, gear-loop escalates the PR for
+- At least one GitHub workflow check on pull requests. gear-review uses your
+  required checks as the merge gate when you have them, and otherwise the
+  workflow checks that ran, since a private repository on GitHub Free cannot
+  have required checks. With no checks at all, gear-loop escalates the PR for
   human review
 
 Claude Code repeats a pass with `/loop`, and the other agents with a short shell loop.
@@ -220,7 +222,7 @@ Set up this repository for gear-loop.
    [Repeat a pass](#repeat-a-pass) says how in each agent.
 3. Read the verdict on each PR and decide what happens next. The skills never
    merge a PR by themselves. One that is `loop-approved`, conflict-free, and green
-   on all required checks is ready for your decision. For a
+   on its checks is ready for your decision. For a
    `loop-needs-human-review` PR, first read and resolve the reason for escalation.
    A PR also goes to you when two repair rounds in a row have failed. Remove
    `loop-needs-human-review` to give it a new review and two new repair rounds.
@@ -295,8 +297,9 @@ intentionally operate on more than one repository task at once.
 
 `loop-approved` means the reviewer found no must-fix issue against the GitHub
 Issue contract, all required GitHub checks passed, and the PR was not
-conflicting at the reviewed commit. The label is evidence for a decision. The
-skills do not treat it as permission to merge.
+conflicting at the reviewed commit. When the repository has no required checks, it
+means that every workflow check that ran on that commit passed instead. The label is
+evidence for a decision. The skills do not treat it as permission to merge.
 
 gear-loop does not create CI for the target project. The target repository owns
 its build, test, security, and deployment checks.

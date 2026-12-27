@@ -171,7 +171,7 @@ footer nav a{padding-block:10px;font-weight:600}
       <ul><li>the problem</li><li>numbered acceptance criteria</li><li>numbered non-goals</li><li>how to test and verify it</li></ul></li>
     <li><h3>gear-build does the work</h3><p>It claims one approved issue and builds only what the issue asks for. It runs the project’s checks, then opens a pull request that:</p>
       <ul><li>links the issue</li><li>shows evidence for each criterion</li><li>confirms each non-goal was left alone</li></ul></li>
-    <li><h3>gear-review checks it</h3><p>It reads the change against the issue and your required GitHub checks. Then it posts one verdict in three parts:</p>
+    <li><h3>gear-review checks it</h3><p>It reads the change against the issue and your GitHub checks. Then it posts one verdict in three parts:</p>
       <ul><li>must fix before merge</li><li>should fix soon, filed as new issues</li><li>safe to merge, yes or no</li></ul></li>
   </ol>
   <p class="back">When something must be fixed, gear-build repairs the pull request and gear-review looks again. After two failed repairs, the pull request goes to a person.</p>
@@ -198,7 +198,7 @@ footer nav a{padding-block:10px;font-weight:600}
   <dl>
     <div><dt>The builder has a question</dt><dd>It asks one specific question on the issue, labels it <code>loop-blocked</code> and moves on to other work until you answer.</dd></div>
     <div><dt>A choice is hard to undo</dt><dd>For a new package, a framework or a data model, gear-spec compares options and recommends one. You choose, and the reasons are kept in the repository as a decision record.</dd></div>
-    <div><dt>The reviewer can’t settle it</dt><dd>A pull request goes to you as <code>loop-needs-human-review</code> when two repairs have failed, the issue contradicts itself, the change comes from a fork, or the repository has no required checks.</dd></div>
+    <div><dt>The reviewer can’t settle it</dt><dd>A pull request goes to you as <code>loop-needs-human-review</code> when two repairs have failed, the issue contradicts itself, the change comes from a fork, or no checks ran on it.</dd></div>
   </dl>
 </section>
 

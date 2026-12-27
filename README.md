@@ -74,8 +74,10 @@ agent's own form. In Codex CLI, for example, `/gear-spec` is `$gear-spec`.
   enabled for the repository
 - The GitHub CLI (`gh`), signed in with write access to the repository and the
   `project` scope
-- At least one required GitHub status check if you want fully automated
-  `loop-approved` verdicts; without required CI, gear-loop escalates the PR for
+- At least one GitHub workflow check on pull requests. gear-review uses your
+  required checks as the merge gate when you have them, and otherwise the
+  workflow checks that ran, since a private repository on GitHub Free cannot
+  have required checks. With no checks at all, gear-loop escalates the PR for
   human review
 
 Claude Code repeats a pass with `/loop`, and the other agents with a short shell loop.
@@ -220,7 +222,7 @@ Set up this repository for gear-loop.
    [Repeat a pass](#repeat-a-pass) says how in each agent.
 3. Read the verdict on each PR and decide what happens next. The skills never
    merge a PR by themselves. One that is `loop-approved`, conflict-free, and green
-   on all required checks is ready for your decision. For a
+   on its checks is ready for your decision. For a
    `loop-needs-human-review` PR, first read and resolve the reason for escalation.
    A PR also goes to you when two repair rounds in a row have failed. Remove
    `loop-needs-human-review` to give it a new review and two new repair rounds.
